@@ -96,7 +96,7 @@
   P.famForm = async (f, { jumuiya = '' } = {}) => {
     const v = await P.modal({ title: f ? 'Hariri familia' : 'Familia mpya', body: `<div class="pm-form">
       <label>Jina la familia<input name="family_name" required value="${P.esc(f?.family_name || '')}"></label>
-      <label>Namba ya familia<input name="family_code" value="${P.esc(f?.family_code || '')}"></label>
+      <label>Namba ya familia<input name="family_code" value="${P.esc(f?.family_code || '')}" readonly><small>${f ? 'Namba hupangwa upya zikiondolewa familia; miamala hubaki imeunganishwa na familia husika.' : 'Mfumo utapanga namba kiotomatiki.'}</small></label>
       <label>Jumuiya<select name="jumuiya_id" required ${f ? 'disabled' : ''}>${P.unitOptions(['jumuiya'], { blank: 'Chagua…', selected: f?.jumuiya_id || jumuiya })}</select></label>
       <label>Simu<input name="phone" value="${P.esc(f?.phone || '')}"></label>
       <label class="pm-span2">Anuani<input name="address" value="${P.esc(f?.address || '')}"></label>
@@ -131,7 +131,7 @@
       <label>Simu<input name="phone" value="${P.esc(p?.phone || '')}"></label>
       <label>Umri (miaka)<input name="age" type="number" min="0" max="120" inputmode="numeric" value="${age}" placeholder="mf. 34"><small>Mwaka wa kuzaliwa utahesabiwa kutokana na umri.</small></label>
       <label>Mlipa zaka<select name="is_zaka_payer"><option value="false">Hapana</option><option value="true" ${p?.is_zaka_payer ? 'selected' : ''}>Ndiyo</option></select></label>
-      <label>Hali<select name="membership_status">${['active', 'inactive', 'moved', 'deceased', ...(p?.membership_status === 'removed' ? ['removed'] : [])].map(s => `<option value="${s}" ${p?.membership_status === s ? 'selected' : ''}>${P.MEMBER_STATUS[s]}${s === 'active' && p?.membership_status === 'removed' ? ' (mrudishe kwenye rejista)' : ''}</option>`).join('')}</select></label>
+      <label>Hali<select name="membership_status">${['active', 'inactive', 'moved', 'left_church', 'deceased', ...(p?.membership_status === 'removed' ? ['removed'] : [])].map(s => `<option value="${s}" ${p?.membership_status === s ? 'selected' : ''}>${P.MEMBER_STATUS[s]}${s === 'active' && p?.membership_status === 'removed' ? ' (mrudishe kwenye rejista)' : ''}</option>`).join('')}</select></label>
       ${p?.membership_status === 'removed' ? `<p class="pm-span2 pm-alert">Ameondolewa kwenye rejista${p.removed_on ? ' ' + P.date(String(p.removed_on).slice(0, 10)) : ''}${p.removed_reason ? ': ' + P.esc(p.removed_reason) : ''}. Chagua "Hai" kumrudisha.</p>` : ''}
       ${p ? `<label class="pm-span2">Hamishia familia nyingine (hiari)<select name="family_id">${P.options(families.length ? families : [fam], { label: 'family_name', selected: fam.id })}</select></label>` : ''}
       ${shown.length ? `<fieldset class="pm-span2 pm-titles"><legend>Vyeo (hiari) — mtu mmoja anaweza kuwa na vyeo zaidi ya kimoja</legend>
@@ -231,12 +231,13 @@
     title: 'Familia na Waumini', perm: 'registry.read',
     async render(el, params) {
       const jum = params.jumuiya || (P.scopeUnit() && P.ref.unitsById[P.scopeUnit()].unit_type === 'jumuiya' ? P.scopeUnit() : '');
-      const q = params.q || '';
+      const q = params.q || '', status = params.status || 'active';
       el.innerHTML = `
         <div class="pm-head"><div><h1 class="pm-h1">Familia na Waumini</h1><p class="pm-muted">Rejista ya parokia. Muumini anaweza kuwa kwenye rejista bila kutumia mfumo mtandaoni.</p></div>
           <div class="pm-actions">${P.can('registry.write') || P.access.permissions.includes('registry.write') ? `<button class="pm-btn pm-btn--primary" data-newfam><span class="material-symbols-outlined">add</span>Familia mpya</button>` : ''}
           <button class="pm-btn" data-xls>Excel</button></div></div>
         <form class="pm-filters"><label>Jumuiya<select name="jumuiya">${P.unitOptions(['jumuiya'], { blank: 'Chagua jumuiya…', selected: jum })}</select></label>
+          <label>Hali ya muumini<select name="status">${[['active','Hai'],['deceased','Marehemu'],['moved','Waliohama parokia'],['left_church','Waliohama dhehebu'],['removed','Walioondolewa rejistani'],['inactive','Wasioshiriki'],['all','Hali zote']].map(([v,l])=>`<option value="${v}" ${status===v?'selected':''}>${l}</option>`).join('')}</select></label>
           <label>Tafuta jina<input name="q" value="${P.esc(q)}"></label><button class="pm-btn">Onyesha</button></form>
         <div data-out></div>`;
       el.querySelector('.pm-filters').addEventListener('submit', e => { e.preventDefault(); P.go('#/registry?' + new URLSearchParams(Object.fromEntries(new FormData(e.target)))); });
@@ -250,7 +251,9 @@
         const fids = [...new Set(ids.map(i => i.family_id).filter(Boolean))];
         fq = fids.length ? fq.or(`family_name.ilike.%${q}%,id.in.(${fids.join(',')})`) : fq.ilike('family_name', `%${q}%`);
       }
-      const fams = await P.q(fq.limit(300));
+      const allFams = await P.q(fq.limit(500));
+      const statusCounts = Object.fromEntries(['active','deceased','moved','left_church','removed','inactive'].map(s=>[s,allFams.reduce((n,f)=>n+f.parishioners.filter(p=>p.membership_status===s).length,0)]));
+      const fams = allFams.map(f=>({...f,parishioners:status==='all'?f.parishioners:f.parishioners.filter(p=>p.membership_status===status)})).filter(f=>status==='all'||f.parishioners.length);
       const canW = P.access.platform_admin || P.access.permissions.includes('registry.write');
       out.innerHTML = fams.length ? `<p class="pm-muted pm-small">${fams.length} familia · ${fams.reduce((s, f) => s + f.parishioners.length, 0)} waumini</p>` + fams.map(f => `
         <div class="pm-card pm-family"><div class="pm-row"><div><h3 class="pm-h3">${P.esc(f.family_name)}</h3>
@@ -264,9 +267,12 @@
             { key: 'membership_status', label: 'Hali', html: p => p.membership_status === 'removed' ? P.badge(P.MEMBER_STATUS.removed, 'rose') : P.esc(P.MEMBER_STATUS[p.membership_status] || p.membership_status) },
             { key: 'id', label: '', html: p => `<a class="pm-btn pm-btn--sm" href="#/statement?parishioner=${p.id}">Michango</a>${canW ? ` <button class="pm-btn pm-btn--sm" data-editp="${p.id}" data-fam="${f.id}">Hariri</button>` : ''}` }])}
         </div>`).join('') : P.empty('Hakuna familia iliyopatikana.');
-      const famById = Object.fromEntries(fams.map(f => [f.id, f]));
+      const statusLabels = {active:'Hai',deceased:'Marehemu',moved:'Waliohama parokia',left_church:'Waliohama dhehebu',removed:'Walioondolewa rejistani',inactive:'Wasioshiriki'};
+      out.insertAdjacentHTML('afterbegin',`<div class="pm-status-counts">${Object.entries(statusLabels).map(([s,label])=>`<button type="button" data-status-filter="${s}" class="${status===s?'is-active':''}">${label} <b>${P.num(statusCounts[s])}</b></button>`).join('')}</div>`);
+      out.querySelectorAll('[data-status-filter]').forEach(b=>b.addEventListener('click',()=>P.go('#/registry?'+new URLSearchParams({jumuiya:jum,status:b.dataset.statusFilter,q}))));
+      const famById = Object.fromEntries(allFams.map(f => [f.id, f]));
       const famForm = f => P.famForm(f, { jumuiya: jum });
-      const personForm = (fam, p) => P.personForm(fam, p, { families: fams });
+      const personForm = (fam, p) => P.personForm(fam, p, { families: allFams });
       const nf = el.querySelector('[data-newfam]'); nf && nf.addEventListener('click', () => famForm(null));
       out.querySelectorAll('[data-editf]').forEach(b => b.addEventListener('click', () => famForm(famById[b.dataset.editf])));
       out.querySelectorAll('[data-addp]').forEach(b => b.addEventListener('click', () => personForm(famById[b.dataset.addp], null)));

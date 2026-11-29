@@ -20,7 +20,7 @@
   P.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   P.today = () => new Date().toISOString().slice(0, 10);
   /* hali ya muumini kwenye rejista */
-  P.MEMBER_STATUS = { active: 'Hai', inactive: 'Hashiriki', moved: 'Amehama', deceased: 'Marehemu', removed: 'Ameondolewa' };
+  P.MEMBER_STATUS = { active: 'Hai', inactive: 'Hashiriki', moved: 'Amehama parokia', left_church: 'Amehama dhehebu', deceased: 'Marehemu', removed: 'Ameondolewa rejistani' };
   /* the working year: chosen once in the top bar, used by every page (remembered per browser) */
   P.thisYear = () => new Date().getFullYear();
   // a year chosen last year is forgotten when the calendar year changes: in January

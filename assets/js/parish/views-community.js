@@ -14,6 +14,12 @@
       P.rpc('attendance_summary', { p_unit: j.id, p_year: year }),
     ]);
     const cnt = (s, st) => (s.attendance_marks || []).filter(m => m.status === st).length;
+    const groupOf = p => {
+      const relation = String(p.relationship || '').toUpperCase();
+      const age = p.birth_year ? P.thisYear() - Number(p.birth_year) : null;
+      if ((age !== null && age < 18) || /\b(MTOTO|WATOTO|MJUKUU)\b/.test(relation)) return 'Watoto';
+      return p.gender === 'female' ? 'Mama' : p.gender === 'male' ? 'Baba' : 'Wengine';
+    };
     box.innerHTML = `<div class="pm-row"><p class="pm-muted pm-small">${sessions.length} mikusanyiko ${year} · ${summary.length} waumini.
         ${canW ? 'Bonyeza "Mahudhurio mapya" baada ya sala / mkutano wa jumuiya.' : ''}</p>
         ${canW ? '<button class="pm-btn pm-btn--primary" data-newatt><span class="material-symbols-outlined">how_to_reg</span>Mahudhurio mapya</button>' : ''}</div>
@@ -26,6 +32,7 @@
           { empty: 'Hakuna mahudhurio yaliyojazwa mwaka huu.' })}</div>
         <div class="pm-card"><h3 class="pm-h3">Kila muumini</h3>${P.table(summary, [
           { key: 'full_name', label: 'Muumini' },
+          { key: 'group', label: 'Kundi', html: p => P.esc(groupOf(p)) },
           { key: 'present', label: 'Alikuja', cls: 'pm-num' }, { key: 'excused', label: 'Ruhusa', cls: 'pm-num' },
           { key: 'absent', label: 'Hakuja', cls: 'pm-num', html: r => r.absent ? `<span class="pm-due">${r.absent}</span>` : '0' },
           { key: 'rate', label: '%', cls: 'pm-num pm-strong', html: r => r.rate === null ? '—' : P.pct(r.rate) }], { empty: 'Jumuiya hii haina waumini.' })}</div>
@@ -41,8 +48,13 @@
           <label class="pm-span2">Maelezo (hiari)<input name="notes" maxlength="300" value="${P.esc(s?.notes || '')}"></label>
           <div class="pm-span2 pm-row"><small class="pm-muted" data-attcount></small>
             <span><button type="button" class="pm-btn pm-btn--sm" data-all="present">Wote walikuja</button> <button type="button" class="pm-btn pm-btn--sm" data-all="absent">Wote hawakuja</button></span></div>
-          <div class="pm-span2 pm-att">${people.map(p => `<div class="pm-att__row"><span>${P.esc(p.full_name)}</span>
-            <span>${opt(p.parishioner_id, 'present', 'Alikuja')}${opt(p.parishioner_id, 'excused', 'Ruhusa')}${opt(p.parishioner_id, 'absent', 'Hakuja')}</span></div>`).join('') || P.empty('Jumuiya hii haina waumini hai.')}</div>
+          <div class="pm-span2 pm-att">${['Mama','Baba','Wengine','Watoto'].map(group => {
+            const rows = people.filter(p => groupOf(p) === group);
+            if (!rows.length) return '';
+            const heading = group === 'Watoto' ? `Watoto (${rows.length})` : `${group} · Watu wazima (${rows.length})`;
+            return `<section class="pm-att__group"><h4>${heading}</h4>${rows.map(p => `<div class="pm-att__row"><span>${P.esc(p.full_name)}</span>
+              <span>${opt(p.parishioner_id, 'present', 'Alikuja')}${opt(p.parishioner_id, 'excused', 'Ruhusa')}${opt(p.parishioner_id, 'absent', 'Hakuja')}</span></div>`).join('')}</section>`;
+          }).join('') || P.empty('Jumuiya hii haina waumini hai.')}</div>
           ${s ? '<div class="pm-span2"><button type="button" class="pm-btn pm-btn--sm pm-btn--danger" data-delatt>Futa mahudhurio haya</button></div>' : ''}</div>`,
         onOpen(m) {
           const count = () => { m.querySelector('[data-attcount]').textContent = `Walihudhuria: ${m.querySelectorAll('input[value=present]:checked').length} kati ya ${people.length}`; };

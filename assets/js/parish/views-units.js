@@ -846,6 +846,7 @@
         <div class="pm-head"><div><p class="pm-eyebrow">Familia ${f.family_code ? 'Na. ' + P.esc(f.family_code) : ''} · Jumuiya ya ${P.esc(jName)}</p><h1 class="pm-h1">${P.esc(f.family_name)}</h1>
           <p class="pm-muted">${members.length} wanafamilia${f.phone ? ' · ' + P.esc(f.phone) : ''} · Mwaka ${year}</p></div>
           <div class="pm-actions">${canWriteReg() ? '<button class="pm-btn" data-addp>+ Mwanafamilia</button><button class="pm-btn" data-editf>Hariri familia</button>' : ''}
+            <a class="pm-btn" href="#/sacraments?family=${f.id}"><span class="material-symbols-outlined">church</span>Sakramenti na ndoa</a>
             <a class="pm-btn" href="#/statement?family=${f.id}"><span class="material-symbols-outlined">description</span>Taarifa kamili</a></div></div>
         <section class="pm-kpis">
           ${P.kpi(`Michango ${year}`, P.txMoney(P.sum(tx, 'net_amount'), { title: `Michango ${year} — ${f.family_name}`, family: f.id, year }), 'savings', 'pm-kpi--teal')}

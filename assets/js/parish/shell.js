@@ -130,6 +130,7 @@
     a('Uhakiki wa malipo', 'fact_check', 'payment-approvals', 'finance.approve');
     h('Parokia');
     a('Tafuta Muumini', 'person_search', 'registry', 'registry.read');
+    a('Familia na Sakramenti', 'church', 'sacraments', 'registry.read');
     h('Maombi');
     a('Maombi ya familia', 'fact_check', 'member-requests-office', 'registry.write');
     h('Fedha na Nyaraka');
