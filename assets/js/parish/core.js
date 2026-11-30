@@ -52,7 +52,7 @@
     if (/contribution_categories_parish_id_code/i.test(m)) return 'Aina ya mchango yenye jina hili ipo tayari.';
     if (/duplicate key value/i.test(m)) return 'Taarifa hii ipo tayari kwenye mfumo.';
     // the page is newer than the database: a patch has not been run yet
-    if (/Could not find the function|schema cache|PGRST202/i.test(m)) return 'Database bado haijasasishwa kwa toleo hili la mfumo. Msimamizi aendeshe patch ya karibuni (database/patches) kwenye Supabase → SQL Editor, kisha jaribu tena.';
+    if (/Could not find the function|Could not find the .* column|schema cache|PGRST202|PGRST204/i.test(m)) return 'Database bado haijasasishwa kwa rekodi za ndoa na sakramenti. Msimamizi aendeshe database/patches/2026-11-30_sacraments_marriage.sql kwenye Supabase → SQL Editor, kisha ujaribu tena.';
     if (/Failed to fetch|NetworkError/i.test(m)) return 'Hakuna mtandao. Jaribu tena — malipo hayatarudiwa mara mbili.';
     return m.replace(/^.*?ERROR:\s*/, '');
   };
