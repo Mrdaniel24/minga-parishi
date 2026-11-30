@@ -515,7 +515,7 @@
       if(filterCampaigns&&!campaigns.length){out.innerHTML=P.empty('Chagua angalau mchango mmoja kwenye orodha kisha tengeneza ripoti.');return;}
       const exportBtn=data=>data?.rows||data?.sets?'<button class="pm-btn pm-btn--sm" data-report-excel><span class="material-symbols-outlined">download</span>Excel</button>':'';
       try{
-        let data=null,orientation=['zaka','zaka_form','family_form','family','assigned','tracker','kigango','all_kigango','parish_summary'].includes(type)?'landscape':'portrait';
+        let data=null,orientation=['zaka','zaka_form','family_form','family','assigned','tracker','kigango','all_kigango','all_jumuiya','parish_summary'].includes(type)?'landscape':'portrait';
         if(group==='jumuiya'&&(params.bulk==='1'||type==='all_jumuiya')){
           const selectedUnit=P.ref.unitsById[scope], units=P.unitsOf('jumuiya').filter(u=>!selectedUnit||selectedUnit.unit_type==='parish'||(selectedUnit.unit_type==='kigango'?u.parent_id===selectedUnit.id:selectedUnit.unit_type==='jumuiya'?u.id===selectedUnit.id:false));
           if(!units.length){out.innerHTML=P.empty('Hakuna jumuiya katika eneo lililochaguliwa.');return;}
