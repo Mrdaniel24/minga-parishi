@@ -158,7 +158,10 @@
 .pm-pdf-export .pm-print-date { margin-top: .25rem !important; font-weight: 700; }
 .pm-pdf-export.pm-card { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
 .pm-pdf-export .pm-report-output-actions, .pm-pdf-export button, .pm-pdf-export [data-budget] { display: none !important; }
-.pm-pdf-export .pm-table { font-size: 9pt; }
+.pm-pdf-export .pm-table-wrap { width: 100% !important; overflow: visible !important; }
+.pm-pdf-export .pm-table { width: 100% !important; min-width: 0 !important; table-layout: fixed; font-size: 8pt; }
+.pm-pdf-export .pm-table th, .pm-pdf-export .pm-table td { padding: 3px 4px; overflow-wrap: anywhere; }
+.pm-pdf-export .pm-table .pm-num { white-space: nowrap; font-size: 7.5pt; }
 .pm-pdf-export .pm-table tr { break-inside: avoid; page-break-inside: avoid; }
 .pm-report-campaigns { border: 1px solid var(--pm-line); border-radius: 12px; padding: .7rem .9rem; background: #fff; }
 .pm-report-campaigns summary { cursor: pointer; color: var(--pm-primary); font-weight: 700; display: flex; justify-content: space-between; gap: .75rem; }

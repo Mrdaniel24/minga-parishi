@@ -312,6 +312,13 @@
     if (typeof window.html2pdf !== 'function') { Toast.error('Upakuaji wa PDF haujapakia. Jaribu tena baada ya kufungua ukurasa upya.'); return; }
     const filename = P.reportFilename(title);
     element.classList.add('pm-pdf-export');
+    const previousSize = { width: element.style.width, minWidth: element.style.minWidth, maxWidth: element.style.maxWidth, boxSizing: element.style.boxSizing };
+    const landscape = orientation === 'landscape';
+    const pageWidth = landscape ? '277mm' : '190mm';
+    element.style.width = pageWidth;
+    element.style.minWidth = pageWidth;
+    element.style.maxWidth = pageWidth;
+    element.style.boxSizing = 'border-box';
     const printed = element.querySelector('.pm-print-date');
     if (printed) printed.textContent = `Imechapishwa: ${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Dar_es_Salaam' }).format(new Date())}`;
     const oldLabel = button?.innerHTML;
@@ -321,8 +328,8 @@
         margin: [10, 10, 12, 10],
         filename,
         image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: orientation === 'landscape' ? 'landscape' : 'portrait' },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: landscape ? 1200 : 820 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: landscape ? 'landscape' : 'portrait' },
         pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.pm-kpi', '.pm-report-dashboard'] },
       }).from(element).save();
       Toast.success(`PDF imepakuliwa: ${filename}`);
@@ -331,6 +338,7 @@
       console.error('Report PDF export failed', error);
     } finally {
       element.classList.remove('pm-pdf-export');
+      Object.assign(element.style, previousSize);
       if (button) { button.disabled = false; button.innerHTML = oldLabel; }
     }
   };
