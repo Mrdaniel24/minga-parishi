@@ -220,7 +220,7 @@
       const from = params.from || defaults.from, to = params.to || defaults.to;
       const scopeLbl = scope ? P.ref.unitsById[scope]?.label || 'Eneo lililochaguliwa' : 'Parokia nzima';
       el.innerHTML = `<div class="pm-head"><div><h1 class="pm-h1">Taarifa ya fedha</h1><p class="pm-muted">Ripoti moja ya kipindi: kadiriwa, halisi, tofauti na salio. Chagua mwezi, robo mwaka, nusu mwaka, miezi tisa au mwaka mzima.</p></div>
-        <div class="pm-actions"><button class="pm-btn" data-xls><span class="material-symbols-outlined">download</span>Excel</button><button class="pm-btn" data-print><span class="material-symbols-outlined">picture_as_pdf</span>PDF / Chapa</button></div></div>
+        <div class="pm-actions"><button class="pm-btn" data-xls><span class="material-symbols-outlined">download</span>Excel</button><button class="pm-btn" data-pdf><span class="material-symbols-outlined">download</span>Pakua PDF</button><button class="pm-btn" data-print><span class="material-symbols-outlined">picture_as_pdf</span>Chapa</button></div></div>
         <form class="pm-filters">
           <label>Mwaka<input type="number" name="year" min="2000" max="2100" value="${year}"></label>
           <label>Kipindi<select name="period"><option value="month" ${period==='month'?'selected':''}>Mwezi</option><option value="quarter" ${period==='quarter'?'selected':''}>Robo mwaka</option><option value="half" ${period==='half'?'selected':''}>Nusu mwaka</option><option value="nine" ${period==='nine'?'selected':''}>Miezi tisa (Jan–Sep)</option><option value="year" ${period==='year'?'selected':''}>Mwaka mzima</option><option value="custom" ${period==='custom'?'selected':''}>Tarehe maalum</option></select></label>
@@ -263,6 +263,7 @@
         if(!v)return;await P.rpc('save_financial_period_budget',{p:{org_unit_id:scope||null,period_start:from,period_end:to,category_id:v.category_id,budget_amount:v.budget_amount,variance_reason:v.variance_reason}});Toast.success('Bajeti imehifadhiwa.');P.reload();
       });
       el.querySelector('[data-print]').addEventListener('click',()=>P.print('Taarifa ya fedha',{orientation:'landscape'}));
+      el.querySelector('[data-pdf]').addEventListener('click',e=>P.downloadReportPdf(out,`Taarifa ya fedha ${from} ${to}`,{orientation:'landscape',button:e.currentTarget}));
       const xlsRows=list=>list.map(x=>({'Kipengele':x.name,'Kadiriwa':Number(x.budget_amount),'Halisi':Number(x.actual_amount),'Tofauti':Number(x.variance_amount),'Sababu':x.variance_reason||''}));
       el.querySelector('[data-xls]').addEventListener('click',()=>P.exportExcel('Taarifa_ya_fedha',{Muhtasari:[{Eneo:scopeLbl,Kipindi:`${from} - ${to}`,'Salio la mwanzo':Number(data.opening_balance),'Mapato':Number(data.income_total),'Matumizi':Number(data.expense_total),'Marekebisho':Number(data.adjustment_total||0),'Salio la mwisho':Number(data.closing_balance)}],Mapato:xlsRows(incomeRows),Matumizi:xlsRows(expenseRows)}));
     },
@@ -543,9 +544,12 @@
         else if(['zaka_form','family_form','free_form'].includes(type)){data=await renderReportForms(out,type,scope,year,params.labels||'');orientation=data.orientation||orientation;}
         out.classList.add('pm-report-print');
         if(params.orientation!=='portrait'&&params.orientation!=='landscape') out.dataset.orientation=orientation;
-        const actions=document.createElement('div');actions.className='pm-report-output-actions';actions.innerHTML=exportBtn(data)+`<button class="pm-btn pm-btn--primary pm-btn--sm" data-report-print><span class="material-symbols-outlined">print</span>${group==='jumuiya'&&(params.bulk==='1'||type==='all_jumuiya')?'Chapa / PDF za jumuiya zote':'Chapa / PDF'}</button>`;
+        const selectedCampaignNames=selected.map(id=>P.ref.camps.find(c=>c.id===id)?.name).filter(Boolean);
+        const pdfReportName=selectedCampaignNames.length?selectedCampaignNames.join(' na '):REPORT_TITLES[type]||'Ripoti';
+        const actions=document.createElement('div');actions.className='pm-report-output-actions';actions.innerHTML=exportBtn(data)+`<button class="pm-btn pm-btn--sm" data-report-pdf><span class="material-symbols-outlined">download</span>Pakua PDF</button><button class="pm-btn pm-btn--primary pm-btn--sm" data-report-print><span class="material-symbols-outlined">print</span>${group==='jumuiya'&&(params.bulk==='1'||type==='all_jumuiya')?'Chapa / PDF za jumuiya zote':'Chapa / PDF'}</button>`;
         out.prepend(actions);
         out.querySelector('[data-report-print]').addEventListener('click',()=>P.print(REPORT_TITLES[type]||'Ripoti',{orientation:params.orientation==='portrait'||params.orientation==='landscape'?params.orientation:orientation}));
+        out.querySelector('[data-report-pdf]').addEventListener('click',e=>P.downloadReportPdf(out,`${pdfReportName}${selectedCampaignNames.length?'':` ${year}`}`,{orientation:params.orientation==='portrait'||params.orientation==='landscape'?params.orientation:orientation,button:e.currentTarget}));
         const excel=out.querySelector('[data-report-excel]');
         excel?.addEventListener('click',()=>{
           if(data?.rows)P.exportExcel(`ripoti_${type}_${year}`,{Ripoti:data.rows.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,typeof v==='number'?v:String(v??'')]))) });

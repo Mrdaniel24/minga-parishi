@@ -148,6 +148,18 @@
 
 /* print header (hidden on screen, shown when printing / saving PDF) */
 .pm-print-head { display: none; }
+.pm-pdf-export { background: #fff !important; color: #142d28 !important; width: 100%; }
+.pm-pdf-export .pm-print-head { display: flex !important; gap: 1rem; align-items: center; border-bottom: 2px solid #174f42; padding: 0 0 .7rem; margin: 0 0 1rem; color: #142d28; }
+.pm-pdf-export .pm-print-head img { height: 64px; max-width: 72px; object-fit: contain; }
+.pm-pdf-export .pm-print-head__content { flex: 1; text-align: center; }
+.pm-pdf-export .pm-print-head h2 { font-size: 15pt; font-weight: 900; margin: 0; }
+.pm-pdf-export .pm-print-head h3 { font-size: 13pt; font-weight: 800; margin: .35rem 0 0; }
+.pm-pdf-export .pm-print-head p { margin: 0; font-size: 9pt; }
+.pm-pdf-export .pm-print-date { margin-top: .25rem !important; font-weight: 700; }
+.pm-pdf-export.pm-card { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
+.pm-pdf-export .pm-report-output-actions, .pm-pdf-export button, .pm-pdf-export [data-budget] { display: none !important; }
+.pm-pdf-export .pm-table { font-size: 9pt; }
+.pm-pdf-export .pm-table tr { break-inside: avoid; page-break-inside: avoid; }
 .pm-report-campaigns { border: 1px solid var(--pm-line); border-radius: 12px; padding: .7rem .9rem; background: #fff; }
 .pm-report-campaigns summary { cursor: pointer; color: var(--pm-primary); font-weight: 700; display: flex; justify-content: space-between; gap: .75rem; }
 .pm-report-campaigns summary small { color: var(--pm-muted); font-weight: 500; }
@@ -167,6 +179,7 @@
   .main-responsive { margin: 0 !important; padding: 0 !important; width: 100% !important; }
   .pm-card { box-shadow: none; padding: 0; }
   .pm-print-head { display: flex; gap: 1rem; align-items: center; border-bottom: 2px solid #000; padding-bottom: .6rem; margin-bottom: .8rem; }
+  .pm-print-head__content { flex: 1; text-align: center; }
   .pm-print-head img { height: 64px; }
   .pm-print-head h2 { font-size: 15pt; font-weight: 900; margin: 0; }
   .pm-print-head h3 { font-size: 13pt; font-weight: 800; margin: .3rem 0 0; }

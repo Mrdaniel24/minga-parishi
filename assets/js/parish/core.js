@@ -299,6 +299,41 @@
     }
     XLSX.writeFile(wb, filename.endsWith('.xlsx') ? filename : filename + '.xlsx');
   };
+  P.reportFilename = (title = 'Ripoti') => {
+    const now = new Date();
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en', { timeZone: 'Africa/Dar_es_Salaam', day: '2-digit', month: 'short', year: 'numeric' })
+      .formatToParts(now).map(part => [part.type, part.value]));
+    const label = String(title || 'Ripoti').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, '').toUpperCase() || 'RIPOTI';
+    return `${label}-${parts.day}-${parts.month.toUpperCase()}-${parts.year}.pdf`;
+  };
+  P.downloadReportPdf = async (element, title, { orientation = 'portrait', button = null } = {}) => {
+    if (!element) return;
+    if (typeof window.html2pdf !== 'function') { Toast.error('Upakuaji wa PDF haujapakia. Jaribu tena baada ya kufungua ukurasa upya.'); return; }
+    const filename = P.reportFilename(title);
+    element.classList.add('pm-pdf-export');
+    const printed = element.querySelector('.pm-print-date');
+    if (printed) printed.textContent = `Imechapishwa: ${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Dar_es_Salaam' }).format(new Date())}`;
+    const oldLabel = button?.innerHTML;
+    if (button) { button.disabled = true; button.innerHTML = '<span class="material-symbols-outlined pm-spin">progress_activity</span> PDF…'; }
+    try {
+      await window.html2pdf().set({
+        margin: [10, 10, 12, 10],
+        filename,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: orientation === 'landscape' ? 'landscape' : 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.pm-kpi', '.pm-report-dashboard'] },
+      }).from(element).save();
+      Toast.success(`PDF imepakuliwa: ${filename}`);
+    } catch (error) {
+      Toast.error('PDF haikupakuliwa. Jaribu tena au tumia Chapa / PDF.');
+      console.error('Report PDF export failed', error);
+    } finally {
+      element.classList.remove('pm-pdf-export');
+      if (button) { button.disabled = false; button.innerHTML = oldLabel; }
+    }
+  };
   P.print = (title, { orientation = 'portrait' } = {}) => {
     const t = document.title; document.title = title || t;
     let pageStyle = document.getElementById('pm-print-page-style');
@@ -311,10 +346,11 @@
   };
   P.reportHeader = (title, subtitle = '') => {
     const p = P.ref.parish;
+    const printed = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Dar_es_Salaam' }).format(new Date());
     return `<div class="pm-print-head">
       ${p.logo_url ? `<img src="${P.esc(p.logo_url)}" alt="">` : '<span class="material-symbols-outlined">church</span>'}
-      <div><p>${P.esc(p.diocese || '')}</p><h2>${P.esc(p.official_name || '')}</h2><p>${P.esc(p.postal_address || '')}</p>
-      <h3>${P.esc(title)}</h3>${subtitle ? `<p>${P.esc(subtitle)}</p>` : ''}<p class="pm-muted">Imetolewa: ${new Date().toLocaleString('en-GB')}</p></div></div>`;
+      <div class="pm-print-head__content"><p><b>JIMBO:</b> ${P.esc(p.diocese || '—')}</p><h2>${P.esc(p.official_name || '')}</h2><p><b>S.L.P.:</b> ${P.esc(p.postal_address || '—')}</p>
+      <h3>${P.esc(title)}</h3>${subtitle ? `<p>${P.esc(subtitle)}</p>` : ''}<p class="pm-print-date">Imechapishwa: ${P.esc(printed)}</p></div></div>`;
   };
 
   /* search box for parishioners / families / communities used by payment & pledge forms */

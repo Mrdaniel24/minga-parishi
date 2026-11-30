@@ -173,7 +173,7 @@
         output.innerHTML = `${P.reportHeader(`${dateName} · ${P.num(filtered.length)} ${type==='marriage'?'familia':'waumini'}${dateRange}`,scopeLabel)}
           <div class="pm-kpis">${kpis}</div>
           <p class="pm-muted pm-small">“Haijarekodiwa” humaanisha taarifa bado haijaingizwa kwenye mfumo; ofisi ithibitishe hali halisi kabla ya kuitafsiri kuwa haijapokelewa.</p>
-          <div class="pm-report-output-actions"><button class="pm-btn pm-btn--sm" data-sac-excel><span class="material-symbols-outlined">download</span>Excel</button><button class="pm-btn pm-btn--primary pm-btn--sm" data-sac-print><span class="material-symbols-outlined">print</span>Chapa / PDF</button></div>
+          <div class="pm-report-output-actions"><button class="pm-btn pm-btn--sm" data-sac-excel><span class="material-symbols-outlined">download</span>Excel</button><button class="pm-btn pm-btn--sm" data-sac-pdf><span class="material-symbols-outlined">download</span>Pakua PDF</button><button class="pm-btn pm-btn--primary pm-btn--sm" data-sac-print><span class="material-symbols-outlined">print</span>Chapa / PDF</button></div>
           ${type==='marriage' ? P.table(filtered,[
             {key:'family_name',label:'Familia',html:f=>`<b>${P.esc(f.family_name)}</b><small class="pm-muted pm-block">Na. ${P.esc(f.family_code||'—')}</small>`},
             {key:'jumuiya_name',label:'Jumuiya'}, {key:'husband_name',label:'Mume'}, {key:'wife_name',label:'Mke'},
@@ -187,6 +187,7 @@
             {key:'record',label:'Parokia / mahali',html:p=>P.esc(p.record?.celebration_parish||'—')},
             {key:'id',label:'',html:p=>P.can('registry.write')?`<button class="pm-btn pm-btn--sm" data-sac-person="${p.id}">Rekodi</button>`:''}],{empty:'Hakuna waumini kwenye eneo hili.'})}`;
         output.querySelector('[data-sac-print]').addEventListener('click',()=>P.print(`${dateName}${dateRange} · ${scopeLabel}`,{orientation:'landscape'}));
+        output.querySelector('[data-sac-pdf]').addEventListener('click',e=>P.downloadReportPdf(output,`${dateName} ${fromDate} ${toDate}`,{orientation:'landscape',button:e.currentTarget}));
         output.querySelector('[data-sac-excel]').addEventListener('click',()=>P.exportExcel(`familia_sakramenti_${type}`,{Ripoti:dataRows}));
         output.querySelectorAll('[data-marriage]').forEach(b=>b.addEventListener('click',()=>P.openMarriageEditor(familyById[b.dataset.marriage])));
         output.querySelectorAll('[data-sac-person]').forEach(b=>b.addEventListener('click',()=>P.openSacramentEditor(people.find(p=>p.id===b.dataset.sacPerson),byPerson[b.dataset.sacPerson]||[])));
