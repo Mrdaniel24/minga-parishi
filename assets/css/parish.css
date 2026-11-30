@@ -148,7 +148,7 @@
 
 /* print header (hidden on screen, shown when printing / saving PDF) */
 .pm-print-head { display: none; }
-.pm-pdf-export { background: #fff !important; color: #142d28 !important; width: 100%; }
+.pm-pdf-export { background: #fff !important; color: #142d28 !important; width: 100%; max-width: none !important; overflow: visible !important; }
 .pm-pdf-export .pm-print-head { display: flex !important; gap: 1rem; align-items: center; border-bottom: 2px solid #174f42; padding: 0 0 .7rem; margin: 0 0 1rem; color: #142d28; }
 .pm-pdf-export .pm-print-head img { height: 64px; max-width: 72px; object-fit: contain; }
 .pm-pdf-export .pm-print-head__content { flex: 1; text-align: center; }
@@ -160,8 +160,9 @@
 .pm-pdf-export .pm-report-output-actions, .pm-pdf-export button, .pm-pdf-export [data-budget] { display: none !important; }
 .pm-pdf-export .pm-table-wrap { width: 100% !important; overflow: visible !important; }
 .pm-pdf-export .pm-table { width: 100% !important; min-width: 0 !important; table-layout: fixed; font-size: 8pt; }
-.pm-pdf-export .pm-table th, .pm-pdf-export .pm-table td { padding: 3px 4px; overflow-wrap: anywhere; }
-.pm-pdf-export .pm-table .pm-num { white-space: nowrap; font-size: 7.5pt; }
+.pm-pdf-export .pm-table th, .pm-pdf-export .pm-table td { padding: 3px 4px; white-space: normal !important; overflow-wrap: anywhere; word-break: normal; vertical-align: top; }
+.pm-pdf-export .pm-table .pm-num { white-space: nowrap !important; font-size: 7.5pt; }
+.pm-pdf-export .pm-table .pm-report-serial { width: 8mm; min-width: 8mm; text-align: center; }
 .pm-pdf-export .pm-table tr { break-inside: avoid; page-break-inside: avoid; }
 .pm-report-campaigns { border: 1px solid var(--pm-line); border-radius: 12px; padding: .7rem .9rem; background: #fff; }
 .pm-report-campaigns summary { cursor: pointer; color: var(--pm-primary); font-weight: 700; display: flex; justify-content: space-between; gap: .75rem; }
@@ -188,7 +189,9 @@
   .pm-print-head h3 { font-size: 13pt; font-weight: 800; margin: .3rem 0 0; }
   .pm-print-head p { margin: 0; font-size: 9pt; }
   .pm-table { font-size: 8.5pt; }
-  .pm-table th, .pm-table td { padding: 3px 4px; }
+  .pm-table th, .pm-table td { padding: 3px 4px; white-space: normal !important; overflow-wrap: anywhere; word-break: normal; vertical-align: top; }
+  .pm-table .pm-num { white-space: nowrap !important; }
+  .pm-table .pm-report-serial { width: 8mm; min-width: 8mm; text-align: center; }
   .pm-progress { display: none; }
 }
 @media (max-width: 680px) {

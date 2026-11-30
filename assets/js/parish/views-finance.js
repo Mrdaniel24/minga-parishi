@@ -819,7 +819,7 @@
         const open = r => lvl === 'kigango' ? `${here}&k=${r.org_unit_id}` : `#/jumuiya?id=${r.org_unit_id}&tab=michango&campaign=${sel.campaign_id}`;
         const foot = { org_unit_name: '<b>JUMLA</b>', target: P.tzs(P.sum(rows, 'target')), pledged: P.tzs(P.sum(rows, 'pledged')), collected: `<b>${P.tzs(P.sum(rows, 'collected'))}</b>`, balance: P.tzs(P.sum(rows, 'balance')), excess: P.tzs(P.sum(rows, 'excess')) };
         el.querySelector('[data-org]').innerHTML = P.crumbs([{ label: 'Vigango vyote', href: here }, ...(params.k ? [{ label: `Kigango cha ${P.ref.unitsById[params.k]?.name || ''}` }] : [])].map((c, i, all) => i === all.length - 1 ? { label: c.label } : c)) +
-          P.reportHeader(`Taarifa ya ${sel.name}`, params.k ? `Kigango cha ${P.ref.unitsById[params.k]?.name || ''}` : 'Vigango vyote') + P.table(rows, [
+          P.reportHeader(`Taarifa ya ${sel.name}`, params.k ? `Kigango cha ${P.ref.unitsById[params.k]?.name || ''}` : 'Vigango vyote') + P.reportTable(rows, [
           { key: 'org_unit_name', label: lvl === 'kigango' ? 'Kigango' : 'Jumuiya', html: r => `<a class="pm-link" href="${open(r)}">${P.esc(r.org_unit_name)}</a>` },
           { key: 'target', label: 'Lengo / pangiwa', fmt: P.tzs, cls: 'pm-num' }, { key: 'pledged', label: 'Familia/waumini pangiwa', fmt: P.tzs, cls: 'pm-num' },
           { key: 'collected', label: 'Walichotoa', fmt: P.tzs, cls: 'pm-num pm-strong' }, { key: 'balance', label: 'Bado', fmt: P.tzs, cls: 'pm-num' },
@@ -934,7 +934,7 @@
           { key: 'excess', label: 'Ziada', fmt: v => Number(v) ? P.tzs(v) : '—', cls: 'pm-num' },
           { key: 'completion_pct', label: '%', html: r => `${P.pct(r.completion_pct)} ${P.progress(r.completion_pct)}` },
           { key: 'pledge_id', label: '', html: r => can ? `<button class="pm-btn pm-btn--sm" data-act="${r.pledge_id}">Hatua</button>` : '' }],
-          { foot, sums: ['pledged', 'paid', 'outstanding', 'excess'], empty: 'Hakuna ahadi kwa vigezo hivi.', levels: [
+          { foot, sums: ['pledged', 'paid', 'outstanding', 'excess'], empty: 'Hakuna ahadi kwa vigezo hivi.', serial: true, levels: [
             { key: r => r.k_id, label: k => k ? `Kigango cha ${uname(k)}` : 'Bila kigango', order: k => P.unitOrder(k), html: k => k ? `<a href="#/kigango?id=${k}">Kigango cha ${P.esc(uname(k))}</a>` : 'Bila kigango' },
             { key: r => r.jumuiya_id || '', label: k => k ? uname(k) : 'Kigango chenyewe', html: k => k && P.ref.unitsById[k]?.unit_type === 'jumuiya' ? `<a href="#/jumuiya?id=${k}&tab=michango">Jumuiya ya ${P.esc(uname(k))}</a>` : P.esc(k ? uname(k) : 'Kigango chenyewe') }] });
       el.querySelector('[data-print]').addEventListener('click', () => P.print('Ahadi na Madeni'));

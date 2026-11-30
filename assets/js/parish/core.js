@@ -184,6 +184,13 @@
     const tf = foot ? `<tfoot><tr>${cols.map(c => `<td class="${c.cls || ''}">${foot[c.key] ?? ''}</td>`).join('')}</tr></tfoot>` : '';
     return `<div class="pm-table-wrap"><table class="pm-table ${cls}"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody>${tf}</table></div>`;
   };
+  P.reportTable = (rows, cols, options = {}) => {
+    const numbered = (rows || []).map((row, index) => ({ ...row, __report_serial: index + 1 }));
+    return P.table(numbered, [
+      { key: '__report_serial', label: 'Na.', fmt: P.num, cls: 'pm-num pm-report-serial' },
+      ...cols,
+    ], options);
+  };
   P.sum = (rows, key) => rows.reduce((s, r) => s + (Number(r[key]) || 0), 0);
 
   /* ── Kigango → Jumuiya helpers (every page is organised the same way) ── */
@@ -222,15 +229,16 @@
   P.cascadeUnit = f => f.jumuiya || f.kigango || '';
 
   /* table grouped by levels (e.g. kigango → jumuiya) with a subtotal on every group row */
-  P.groupedTable = (rows, cols, { levels = [], sums = [], empty, fmt = P.tzs, foot, cls = '' } = {}) => {
+  P.groupedTable = (rows, cols, { levels = [], sums = [], empty, fmt = P.tzs, foot, cls = '', serial = false } = {}) => {
     if (!rows || !rows.length) return P.empty(empty);
-    const th = cols.map(c => `<th class="${c.cls || ''}">${P.esc(c.label)}</th>`).join('');
-    const idx = cols.map(c => c.key);
-    const firstSum = Math.min(...sums.map(k => idx.indexOf(k)).filter(i => i >= 0), cols.length);
+    const displayCols = serial ? [{ key: '__report_serial', label: 'Na.', fmt: P.num, cls: 'pm-num pm-report-serial' }, ...cols] : cols;
+    const th = displayCols.map(c => `<th class="${c.cls || ''}">${P.esc(c.label)}</th>`).join('');
+    const idx = displayCols.map(c => c.key);
+    const firstSum = Math.min(...sums.map(k => idx.indexOf(k)).filter(i => i >= 0), displayCols.length);
     const cell = (c, r) => `<td class="${c.cls || ''}">${c.html ? c.html(r) : c.fmt ? c.fmt(r[c.key], r) : P.esc(r[c.key] ?? '—')}</td>`;
-    const out = [];
+    const out = []; let serialNumber = 0;
     const walk = (list, depth) => {
-      if (depth >= levels.length) { list.forEach(r => out.push(`<tr>${cols.map(c => cell(c, r)).join('')}</tr>`)); return; }
+      if (depth >= levels.length) { list.forEach(r => { if (serial) r.__report_serial = ++serialNumber; out.push(`<tr>${displayCols.map(c => cell(c, r)).join('')}</tr>`); }); return; }
       const L = levels[depth], groups = new Map();
       list.forEach(r => { const k = L.key(r) ?? '—'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
       const keys = [...groups.keys()].sort((a, b) => (L.order ? L.order(a) - L.order(b) : 0) || String(L.label(a)).localeCompare(String(L.label(b))));
@@ -238,13 +246,13 @@
         const g = groups.get(k);
         const span = Math.max(firstSum, 1);
         const lab = `<span class="pm-group-label">${L.html ? L.html(k, g) : P.esc(L.label(k))}</span> <small class="pm-muted">(${g.length})</small>`;
-        const rest = cols.slice(span).map(c => `<td class="${c.cls || ''}">${sums.includes(c.key) ? fmt(P.sum(g, c.key)) : ''}</td>`).join('');
+        const rest = displayCols.slice(span).map(c => `<td class="${c.cls || ''}">${sums.includes(c.key) ? fmt(P.sum(g, c.key)) : ''}</td>`).join('');
         out.push(`<tr class="pm-group-row pm-group-row--${depth}"><td colspan="${span}">${lab}</td>${rest}</tr>`);
         walk(g, depth + 1);
       });
     };
     walk(rows, 0);
-    const tf = foot ? `<tfoot><tr>${cols.map(c => `<td class="${c.cls || ''}">${foot[c.key] ?? ''}</td>`).join('')}</tr></tfoot>` : '';
+    const tf = foot ? `<tfoot><tr>${displayCols.map(c => `<td class="${c.cls || ''}">${foot[c.key] ?? ''}</td>`).join('')}</tr></tfoot>` : '';
     return `<div class="pm-table-wrap"><table class="pm-table pm-table--grouped ${cls}"><thead><tr>${th}</tr></thead><tbody>${out.join('')}</tbody>${tf}</table></div>`;
   };
 

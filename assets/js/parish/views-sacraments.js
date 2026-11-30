@@ -174,13 +174,13 @@
           <div class="pm-kpis">${kpis}</div>
           <p class="pm-muted pm-small">“Haijarekodiwa” humaanisha taarifa bado haijaingizwa kwenye mfumo; ofisi ithibitishe hali halisi kabla ya kuitafsiri kuwa haijapokelewa.</p>
           <div class="pm-report-output-actions"><button class="pm-btn pm-btn--sm" data-sac-excel><span class="material-symbols-outlined">download</span>Excel</button><button class="pm-btn pm-btn--sm" data-sac-pdf><span class="material-symbols-outlined">download</span>Pakua PDF</button><button class="pm-btn pm-btn--primary pm-btn--sm" data-sac-print><span class="material-symbols-outlined">print</span>Chapa / PDF</button></div>
-          ${type==='marriage' ? P.table(filtered,[
+          ${type==='marriage' ? P.reportTable(filtered,[
             {key:'family_name',label:'Familia',html:f=>`<b>${P.esc(f.family_name)}</b><small class="pm-muted pm-block">Na. ${P.esc(f.family_code||'—')}</small>`},
             {key:'jumuiya_name',label:'Jumuiya'}, {key:'husband_name',label:'Mume'}, {key:'wife_name',label:'Mke'},
             {key:'status',label:'Ndoa ya Kanisa',html:f=>P.badge(f.status,f.catholic_marriage_status==='yes'?'teal':f.catholic_marriage_status==='no'?'gold':'muted')},
             {key:'catholic_marriage_on',label:'Tarehe',fmt:v=>v?P.date(v):'—'}, {key:'catholic_marriage_parish',label:'Parokia',fmt:v=>v||'—'},
             {key:'id',label:'',html:f=>P.can('registry.write')?`<button class="pm-btn pm-btn--sm" data-marriage="${f.id}">Rekodi</button>`:''}],{empty:'Hakuna familia kwenye eneo hili.'})
-          : P.table(filtered,[
+          : P.reportTable(filtered,[
             {key:'full_name',label:'Muumini'}, {key:'family_name',label:'Familia'}, {key:'jumuiya_name',label:'Jumuiya'},
             {key:'status',label:dateName,html:p=>P.badge(p.status,p.record?'teal':'muted')},
             {key:'record',label:'Tarehe',html:p=>p.record?.received_on?P.date(p.record.received_on):'—'},
