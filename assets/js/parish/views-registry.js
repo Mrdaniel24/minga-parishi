@@ -95,15 +95,18 @@
   /* family and parishioner forms (used here and on the jumuiya / family pages) */
   P.famForm = async (f, { jumuiya = '' } = {}) => {
     const v = await P.modal({ title: f ? 'Hariri familia' : 'Familia mpya', body: `<div class="pm-form">
-      <label>Jina la familia<input name="family_name" required value="${P.esc(f?.family_name || '')}"></label>
+      <label>Jina la familia<input name="family_name" data-family-name required value="${P.esc(f?.family_name || '')}"><small>Jina la msingi hutumia “Familia ya” pamoja na jina la mkuu wa familia.</small></label>
       <label>Namba ya familia<input name="family_code" value="${P.esc(f?.family_code || '')}" readonly><small>${f ? 'Namba hupangwa upya zikiondolewa familia; miamala hubaki imeunganishwa na familia husika.' : 'Mfumo utapanga namba kiotomatiki.'}</small></label>
       <label>Jumuiya<select name="jumuiya_id" required ${f ? 'disabled' : ''}>${P.unitOptions(['jumuiya'], { blank: 'Chagua…', selected: f?.jumuiya_id || jumuiya })}</select></label>
       <label>Simu<input name="phone" value="${P.esc(f?.phone || '')}"></label>
       <label class="pm-span2">Anuani<input name="address" value="${P.esc(f?.address || '')}"></label>
-      ${f ? `<label>Mkuu wa familia<select name="head_parishioner_id">${P.options(f.parishioners, { label: 'full_name', blank: '—', selected: f.head_parishioner_id })}</select></label>
+      ${f ? `<label>Mkuu wa familia<select name="head_parishioner_id" data-family-head>${P.options(f.parishioners.filter(p=>p.membership_status==='active'), { label: 'full_name', blank: 'Chagua mkuu…', selected: f.head_parishioner_id })}</select></label>
+             <label>Ndoa ya Kanisa<select name="catholic_marriage_status"><option value="unknown" ${f.catholic_marriage_status==='unknown'||!f.catholic_marriage_status?'selected':''}>Haijarekodiwa</option><option value="yes" ${f.catholic_marriage_status==='yes'?'selected':''}>Ndiyo</option><option value="no" ${f.catholic_marriage_status==='no'?'selected':''}>Hapana</option></select></label>
              <label>Hali<select name="status">${['active', 'inactive', 'moved'].map(s => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>` : ''}</div>
       ${f ? `<div class="pm-row-actions"><button type="button" class="pm-btn pm-btn--sm" data-movefam><span class="material-symbols-outlined">move_up</span>Hamisha familia jumuiya nyingine</button></div>` : ''}`,
       onOpen(m) {
+        const head=m.querySelector('[data-family-head]'), name=m.querySelector('[data-family-name]');
+        head?.addEventListener('change',()=>{const person=f?.parishioners.find(p=>p.id===head.value);if(person)name.value=`Familia ya ${person.full_name}`;});
         const mv = m.querySelector('[data-movefam]');
         mv && mv.addEventListener('click', () => { m.querySelector('[data-close]').click(); P.moveFamily(f); });
       } });
@@ -218,10 +221,12 @@
     const v = await P.modal({ title: `Ondoa ${p.full_name} kwenye rejista?`, submit: 'Ondoa', body: `<div class="pm-form">
       <p class="pm-span2">Hataonekana tena kwenye orodha za waumini hai, mahudhurio mapya wala SMS. Vyeo vyake vitamalizwa na akaunti yake (kama ipo) haitaunganishwa naye tena.</p>
       <p class="pm-span2 pm-alert">Hakuna kinachofutwa: ${count ? `malipo yake <b>${count}</b>` : 'malipo yake (kama yapo)'}, mahudhurio na historia ya vyeo vinabaki kwa jina lake. Akiondolewa kwa makosa, unaweza kumrudisha (Hariri → Hali: Hai). Kama amehamia jumuiya nyingine, tumia "Hamisha" badala yake.</p>
-      <label class="pm-span2">Sababu<input name="reason" required minlength="3" maxlength="200" placeholder="mf. Amehamia parokia nyingine / ameandikishwa mara mbili"></label>
+      <label class="pm-span2">Sababu ya kuondoa<select name="cause" required><option value="">Chagua sababu…</option><option>Amefariki</option><option>Amehama parokia</option><option>Amehama dhehebu</option><option>Hashiriki tena</option><option>Ameondolewa kwenye jumuiya</option><option>Rekodi ilijirudia</option><option>Sababu nyingine</option></select></label>
+      <label class="pm-span2">Maelezo ya ziada (hiari)<input name="details" maxlength="150" placeholder="Taarifa fupi ya kusaidia ofisi"></label>
       <label class="pm-span2 pm-relall"><input type="checkbox" name="sure" value="1" required> Nimeelewa — mwondoe kwenye rejista</label></div>` });
     if (!v) return;
-    const r = await P.rpc('delete_parishioner', { p_parishioner: p.id, p_reason: v.reason });
+    const reason = [v.cause, v.details].filter(Boolean).join(' — ');
+    const r = await P.rpc('delete_parishioner', { p_parishioner: p.id, p_reason: reason });
     Toast.success(`Ameondolewa kwenye rejista. Malipo ${r.payments_kept} na historia yake vimebaki.`);
     P.reload();
   };

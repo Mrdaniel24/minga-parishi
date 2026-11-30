@@ -31,9 +31,16 @@
           <label>Namba ya cheti (hiari)<input name="cert_${code}" maxlength="80" value="${P.esc(r?.certificate_no || '')}"></label>
         </fieldset>`;
       }).join('')}</div>
-      <p class="pm-muted pm-small">Tiki ikikosekana, hali itaonyeshwa “Haijarekodiwa”. Rekodi za zamani zinaweza kuongezwa hata bila tarehe au cheti.</p>`;
-    const values = await P.modal({ title: `Sakramenti · ${person.full_name}`, body, submit: 'Hifadhi rekodi', wide: true });
+      <p class="pm-muted pm-small">Mpangilio ni Ubatizo → Komunio ya Kwanza → Kipaimara. Hatua inayofuata hufunguka baada ya ya awali. Ukiondoa hatua ya awali, mfumo utaomba uthibitishe kuondoa pia hatua zinazotegemea.</p>`;
+    const values = await P.modal({ title: `Sakramenti · ${person.full_name}`, body, submit: 'Hifadhi rekodi', wide: true, onOpen: wireSacramentSequence });
     if (!values) return;
+    const sequence = Object.keys(SACRAMENTS);
+    for (let i=sequence.length-1;i>=0;i--) {
+      const code=sequence[i];
+      if (!values[`has_${code}`] && byCode[code]) {
+        await P.q(P.from('parishioner_sacraments').delete().eq('parishioner_id', person.id).eq('sacrament_code', code));
+      }
+    }
     for (const [code] of Object.entries(SACRAMENTS)) {
       if (values[`has_${code}`]) {
         await P.q(P.from('parishioner_sacraments').upsert({
@@ -43,12 +50,25 @@
           celebration_parish: values[`place_${code}`] || null,
           certificate_no: values[`cert_${code}`] || null,
         }, { onConflict: 'parishioner_id,sacrament_code' }));
-      } else if (byCode[code]) {
-        await P.q(P.from('parishioner_sacraments').delete().eq('parishioner_id', person.id).eq('sacrament_code', code));
       }
     }
     Toast.success('Rekodi za sakramenti zimehifadhiwa.');
     P.refresh();
+  };
+
+  const wireSacramentSequence = modal => {
+    const codes=Object.keys(SACRAMENTS), boxes=Object.fromEntries(codes.map(code=>[code,modal.querySelector(`[name="has_${code}"]`)]));
+    const sync=()=>codes.forEach((code,i)=>{boxes[code].disabled=i>0&&!boxes[codes[i-1]].checked&&!boxes[code].checked;});
+    codes.forEach((code,i)=>boxes[code].addEventListener('change',async()=>{
+      if(boxes[code].checked&&i>0&&!boxes[codes[i-1]].checked){boxes[code].checked=false;Toast.info(`Rekodi kwanza ${SACRAMENTS[codes[i-1]]}.`);sync();return;}
+      if(!boxes[code].checked){
+        const later=codes.slice(i+1).filter(next=>boxes[next].checked);
+        if(later.length&&!await P.confirm('Ondoa rekodi zinazofuata?',`Kuondoa ${SACRAMENTS[code]} kutahitaji pia kuondoa: ${later.map(x=>SACRAMENTS[x]).join(', ')}. Hifadhi itatekeleza mabadiliko haya.`,'Endelea')){boxes[code].checked=true;sync();return;}
+        later.forEach(next=>{boxes[next].checked=false;});
+      }
+      sync();
+    }));
+    sync();
   };
 
   P.openMarriageEditor = async family => {

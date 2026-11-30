@@ -103,6 +103,7 @@
   const targetForm = async (unit, year, row = null) => {
     const savedTarget = row?.campaign_id ? await P.q(P.from('campaign_targets').select('target_source').eq('campaign_id',row.campaign_id).eq('org_unit_id',unit.id).maybeSingle()).catch(()=>null) : null;
     const targetSource = savedTarget?.target_source || 'manual';
+    const targetKinds=[...new Set(P.ref.cats.filter(c=>c.is_active&&!['expense','zaka'].includes(c.kind)).map(c=>c.kind))];
     const children = unit.unit_type === 'kigango'
       ? P.ref.units.filter(u => u.is_active && u.parent_id === unit.id && ['jumuiya', 'group'].includes(u.unit_type)).sort((a, b) => P.unitOrder(a.id) - P.unitOrder(b.id) || a.name.localeCompare(b.name))
       : [];
@@ -113,7 +114,7 @@
         ${row ? `<input type="hidden" name="campaign_id" value="${row.campaign_id}">
           <label>Aina ya mchango<input value="${P.esc(row.category_name || '')}" readonly></label>
           <label>Ni pesa ya nini<input value="${P.esc(row.campaign_name || '')}" readonly></label>` : `
-          <label>Aina ya mchango<input name="category_name" required minlength="3" placeholder="Andika aina, mfano: Ujenzi, Mavuno, au jina lako"></label>
+          <label>Aina ya mchango<select name="category_id" required>${P.catOptions(targetKinds,{blank:'Chagua mchango uliosajiliwa…'})}</select></label>
           <label>Ni pesa ya nini<input name="name" required minlength="3" placeholder="Andika jina la mchango"></label>`}
         <label class="pm-span2 pm-relall"><input type="checkbox" name="self_assessed" value="true" data-self-assessed ${selfAssessed ? 'checked' : ''}> Hakuna kiasi maalumu — jumuiya itajipangia</label>
         ${['jumuiya','group'].includes(unit.unit_type) ? `<label>Jumla itokane na<select name="target_source" data-target-source><option value="manual" ${targetSource==='manual'?'selected':''}>Kiasi nilichoandika</option><option value="families" ${targetSource==='families'?'selected':''}>Jumla ya mgao wa familia</option><option value="parishioners" ${targetSource==='parishioners'?'selected':''}>Jumla ya mgao wa waumini</option></select></label>` : '<input type="hidden" name="target_source" value="manual">'}
@@ -203,16 +204,7 @@
         if (campaign) loadExisting(campaign).catch(e => Toast.error(P.friendlyError(e)));
       } });
     if (!v) return;
-    let categoryId = null;
-    if (!v.campaign_id) {
-      const name = String(v.category_name || '').trim();
-      const existing = P.ref.cats.find(c => c.is_active && (c.name_sw || '').trim().toLocaleLowerCase() === name.toLocaleLowerCase());
-      if (existing) categoryId = existing.id;
-      else {
-        const kindByName = { mavuno: 'mavuno', ujenzi: 'ujenzi', sadaka: 'sadaka', shukrani: 'shukrani' };
-        categoryId = await P.resolveType({ category_id: '__new', new_type_name: name, new_type_kind: kindByName[name.toLocaleLowerCase()] || 'special' });
-      }
-    }
+    const categoryId = v.campaign_id ? null : v.category_id;
     const target = { org_unit_id: unit.id, campaign_id: v.campaign_id || null, category_id: categoryId,
       name: String(v.name || '').trim() || null, year, self_assessed: v.self_assessed === 'true',
       amount: v.self_assessed === 'true' || v.target_source && v.target_source!=='manual' ? 0 : Number(v.amount) || 0,

@@ -159,6 +159,7 @@
 .pm-report-filters [hidden] { display: none !important; }
 .pm-report-dashboard { break-after: page; page-break-after: always; }
 .pm-report-print .pm-table tr { break-inside: avoid; page-break-inside: avoid; }
+.pm-report-bulk-unit:not(:first-child) { break-before: page; page-break-before: always; }
 @media print {
   @page { size: A4 portrait; margin: 10mm; }
   body { background: #fff !important; }
