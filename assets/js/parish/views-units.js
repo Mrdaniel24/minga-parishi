@@ -104,6 +104,7 @@
     const savedTarget = row?.campaign_id ? await P.q(P.from('campaign_targets').select('target_source').eq('campaign_id',row.campaign_id).eq('org_unit_id',unit.id).maybeSingle()).catch(()=>null) : null;
     const targetSource = savedTarget?.target_source || 'manual';
     const targetKinds=[...new Set(P.ref.cats.filter(c=>c.is_active&&!['expense','zaka'].includes(c.kind)).map(c=>c.kind))];
+    const isJumuiya = ['jumuiya','group'].includes(unit.unit_type);
     const children = unit.unit_type === 'kigango'
       ? P.ref.units.filter(u => u.is_active && u.parent_id === unit.id && ['jumuiya', 'group'].includes(u.unit_type)).sort((a, b) => P.unitOrder(a.id) - P.unitOrder(b.id) || a.name.localeCompare(b.name))
       : [];
@@ -117,9 +118,16 @@
           <label>Aina ya mchango<select name="category_id" required>${P.catOptions(targetKinds,{blank:'Chagua mchango uliosajiliwa…'})}</select></label>
           <label>Ni pesa ya nini<input name="name" required minlength="3" placeholder="Andika jina la mchango"></label>`}
         <label class="pm-span2 pm-relall"><input type="checkbox" name="self_assessed" value="true" data-self-assessed ${selfAssessed ? 'checked' : ''}> Hakuna kiasi maalumu — jumuiya itajipangia</label>
-        ${['jumuiya','group'].includes(unit.unit_type) ? `<label>Jumla itokane na<select name="target_source" data-target-source><option value="manual" ${targetSource==='manual'?'selected':''}>Kiasi nilichoandika</option><option value="families" ${targetSource==='families'?'selected':''}>Jumla ya mgao wa familia</option><option value="parishioners" ${targetSource==='parishioners'?'selected':''}>Jumla ya mgao wa waumini</option></select></label>` : '<input type="hidden" name="target_source" value="manual">'}
+        ${isJumuiya ? `<label>Jumla itokane na<select name="target_source" data-target-source><option value="manual" ${targetSource==='manual'?'selected':''}>Kiasi nilichoandika</option><option value="families" ${targetSource==='families'?'selected':''}>Jumla ya mgao wa familia</option><option value="parishioners" ${targetSource==='parishioners'?'selected':''}>Jumla ya mgao wa waumini</option></select></label>` : '<input type="hidden" name="target_source" value="manual">'}
         <label data-target-amount ${targetSource!=='manual'?'hidden':''}>Kiasi alichopangiwa (TZS)<input name="amount" type="number" min="0" step="1" inputmode="numeric" ${selfAssessed || targetSource!=='manual' ? '' : 'required'} value="${row && !selfAssessed && targetSource==='manual' ? Number(row.target) || '' : ''}"></label>
-        <p class="pm-muted pm-small pm-span2" data-source-summary ${targetSource==='manual'?'hidden':''}>Jumla itahesabiwa moja kwa moja kutoka kwenye mgao wa ${targetSource==='families'?'familia':'waumini'} wa kampeni hii.</p>
+        <p class="pm-muted pm-small pm-span2" data-source-summary ${targetSource==='manual' || isJumuiya?'hidden':''}>Jumla itahesabiwa moja kwa moja kutoka kwenye mgao wa ${targetSource==='families'?'familia':'waumini'} wa kampeni hii.</p>
+        ${isJumuiya ? `<div class="pm-span2" data-payer-source-wrap ${targetSource==='manual'?'hidden':''}>
+          <label class="pm-relall"><input type="checkbox" name="distribute_payers" value="true" data-distribute-payers> <span data-distribute-label>Gawa kwa familia</span></label>
+          <div class="pm-split" data-payer-allocations hidden><p class="pm-muted pm-small" data-payer-help>Orodha ya familia na kiasi cha mchango.</p>
+            <div class="pm-split__list" data-payer-list><p class="pm-muted pm-small">Inapakia orodha…</p></div>
+            <strong class="pm-split__sum" data-payer-total>Jumla ya mgao: TZS 0</strong>
+          </div>
+        </div>` : ''}
         <label>Kuanzia<input name="starts_on" type="date" value="${row?.starts_on ? String(row.starts_on).slice(0, 10) : `${year}-01-01`}"></label>
         <label>Mwisho wa kulipa<input name="due_on" type="date" value="${row?.due_on ? String(row.due_on).slice(0, 10) : `${year}-12-31`}"></label>
         <label class="pm-span2">Maelezo (hiari)<input name="notes" value="${P.esc(note(row?.notes))}"></label>
@@ -136,13 +144,51 @@
         const targetLabel = m.querySelector('[data-target-amount]');
         const targetInput = m.querySelector('[name=amount]');
         const source = m.querySelector('[data-target-source]');
+        const payerSourceWrap=m.querySelector('[data-payer-source-wrap]'), payerToggle=m.querySelector('[data-distribute-payers]'), payerAllocations=m.querySelector('[data-payer-allocations]'), payerList=m.querySelector('[data-payer-list]'), payerTotal=m.querySelector('[data-payer-total]');
+        let payerRows=[], payerRowsLoaded=false, payerRowsLoading=false, payerRowsSource=source?.value||'';
+        const updatePayerTotal=()=>{
+          if(!payerTotal)return;
+          const total=[...m.querySelectorAll('[data-payer-allocation]')].reduce((sum,input)=>sum+(Number(input.value)||0),0);
+          payerTotal.textContent=`Jumla ya mgao: ${P.tzs(total)}`;
+        };
+        const loadPayerRows=async()=>{
+          if(!payerList||payerRowsLoading||!source||source.value==='manual')return;
+          if(payerRowsLoaded&&payerRowsSource===source.value)return;
+          payerRowsLoading=true; payerList.innerHTML='<p class="pm-muted pm-small">Inapakia orodha…</p>';
+          const selectedSource=source.value;
+          try{
+            const families=await P.q(P.from('families').select('id,family_name,family_code').eq('jumuiya_id',unit.id).eq('status','active').order('family_code').limit(2000));
+            if(selectedSource==='families') payerRows=families.map(f=>({id:f.id,name:f.family_name,sub:`Familia ${f.family_code||''}`.trim(),familyName:f.family_name}));
+            else {
+              const familyIds=families.map(f=>f.id);
+              const direct=await P.q(P.from('parishioners').select('id,full_name,family_id,relationship').eq('jumuiya_id',unit.id).eq('membership_status','active').order('full_name').limit(5000));
+              const linked=familyIds.length?await P.q(P.from('parishioners').select('id,full_name,family_id,relationship').in('family_id',familyIds).eq('membership_status','active').order('full_name').limit(10000)):[];
+              const unique=new Map([...direct,...linked].map(p=>[p.id,p]));
+              const familyNames=Object.fromEntries(families.map(f=>[f.id,f.family_name]));
+              payerRows=[...unique.values()].map(p=>({id:p.id,name:p.full_name,sub:[familyNames[p.family_id],p.relationship].filter(Boolean).join(' · ')||'Muumini wa jumuiya',familyName:familyNames[p.family_id]||''})).sort((a,b)=>a.name.localeCompare(b.name,'sw'));
+            }
+            const existing= row?.campaign_id ? await P.q(P.from('v_pledge_balances').select('family_id,parishioner_id,pledged,paid').eq('campaign_id',row.campaign_id).eq('jumuiya_id',unit.id).eq('status','active').limit(10000)) : [];
+            const idsByPayer=Object.fromEntries(existing.map(x=>[selectedSource==='families'?x.family_id:x.parishioner_id,x]));
+            payerList.innerHTML=payerRows.length?payerRows.map(p=>{const old=idsByPayer[p.id];return `<label class="pm-split__row"><span>${P.esc(p.name)}<small>${P.esc(p.sub)}</small></span><input name="allocation_${P.esc(p.id)}" type="number" min="0" step="1" inputmode="numeric" data-payer-allocation data-payer-source="${selectedSource}" data-payer-id="${P.esc(p.id)}" value="${old?Number(old.pledged):''}" placeholder="TZS" aria-label="Kiasi cha ${P.esc(p.name)}"></label>`;}).join(''):'<p class="pm-muted pm-small">Hakuna wawekewa hai kwenye jumuiya hii.</p>';
+            if(source.value!==selectedSource)return;
+            payerRowsLoaded=true; payerRowsSource=selectedSource;
+            payerToggle.checked=existing.some(x=>selectedSource==='families'?!!x.family_id:!!x.parishioner_id);
+            payerAllocations.hidden=!payerToggle.checked;
+            m.querySelectorAll('[data-payer-allocation]').forEach(input=>input.addEventListener('input',updatePayerTotal));
+            updatePayerTotal();
+          }catch(err){payerList.innerHTML=`<p class="pm-alert pm-alert--error">${P.esc(P.friendlyError(err))}</p>`;}
+          finally{payerRowsLoading=false;if(source&&source.value!=='manual'&&source.value!==selectedSource){payerRowsLoaded=false;loadPayerRows();}}
+        };
         const syncTargetSource=()=>{
           if(!source)return;
+          if(payerRowsSource!==source.value){payerRowsLoaded=false;payerToggle.checked=false;payerRows=[];payerRowsSource=source.value;}
           const computed=source.value!=='manual';
           targetLabel.hidden=self.checked||computed;
           targetInput.required=!self.checked&&!computed;
-          m.querySelector('[data-source-summary]').hidden=!computed||self.checked;
+          m.querySelector('[data-source-summary]').hidden=!computed||self.checked||!!payerSourceWrap;
           m.querySelector('[data-source-summary]').textContent=`Jumla itahesabiwa moja kwa moja kutoka kwenye mgao wa ${source.value==='families'?'familia':'waumini'} wa kampeni hii.`;
+          if(payerSourceWrap){payerSourceWrap.hidden=!computed;if(source.value!=='manual'){m.querySelector('[data-distribute-label]').textContent=source.value==='families'?'Gawa kwa familia':'Gawa kwa waumini';m.querySelector('[data-payer-help]').textContent=source.value==='families'?'Weka kiasi kwa kila familia ya jumuiya hii. Jumla itaonekana hapa chini.':'Weka kiasi kwa kila muumini wa jumuiya hii. Jumla itaonekana hapa chini.';if(source.value==='families'||source.value==='parishioners')loadPayerRows();}}
+          if(payerAllocations)payerAllocations.hidden=!payerToggle.checked||!computed;
           if(computed)targetInput.value='';
           self.disabled=computed;
           if(computed)self.checked=false;
@@ -160,6 +206,13 @@
         };
         self.addEventListener('change', syncSelfAssessed);
         source?.addEventListener('change',syncTargetSource);
+        payerToggle?.addEventListener('change',()=>{payerAllocations.hidden=!payerToggle.checked;if(payerToggle.checked)loadPayerRows();});
+        m.querySelector('form').addEventListener('submit',e=>{
+          if(!payerSourceWrap||!source||source.value==='manual')return;
+          if(!payerToggle.checked){e.preventDefault();e.stopImmediatePropagation();Toast.info(`Weka tiki ya “${source.value==='families'?'Gawa kwa familia':'Gawa kwa waumini'}” kisha jaza kiasi.`);return;}
+          const total=[...m.querySelectorAll('[data-payer-allocation]')].reduce((sum,input)=>sum+(Number(input.value)||0),0);
+          if(!payerRowsLoaded||payerRowsSource!==source.value||!payerRows.length||total<=0){e.preventDefault();e.stopImmediatePropagation();Toast.info('Subiri orodha ikamilike, kisha weka kiasi kwa angalau mlipaji mmoja.');}
+        },true);
         syncSelfAssessed();
         syncTargetSource();
         if (!toggle) return;
@@ -210,7 +263,10 @@
       amount: v.self_assessed === 'true' || v.target_source && v.target_source!=='manual' ? 0 : Number(v.amount) || 0,
       target_source: v.target_source || 'manual',
       starts_on: v.starts_on || null, due_on: v.due_on || null, notes: v.notes || null };
-    if (children.length) {
+    if (isJumuiya) {
+      const allocations=[...document.querySelectorAll(`[data-payer-allocation][data-payer-source="${target.target_source}"]`)].map(input=>({payer_id:input.dataset.payerId,amount:Number(input.value)||0}));
+      await P.rpc('set_jumuiya_target_allocations',{p_target:target,p_source:target.target_source,p_allocations:allocations});
+    } else if (children.length) {
       target.distribute_to_jumuiya = v.distribute_to_jumuiya === 'true';
       target.allocations = children.map(u => ({ org_unit_id: u.id, amount: Number(v[`allocation_${u.id}`]) || 0 }));
       await P.rpc('set_kigango_targets', { p: target });
