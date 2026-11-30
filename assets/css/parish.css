@@ -149,8 +149,10 @@
 /* print header (hidden on screen, shown when printing / saving PDF) */
 .pm-print-head { display: none; }
 .pm-pdf-export { background: #fff !important; color: #142d28 !important; width: 100%; max-width: none !important; overflow: visible !important; }
-.pm-pdf-export .pm-print-head { display: flex !important; gap: 1rem; align-items: center; border-bottom: 2px solid #174f42; padding: 0 0 .7rem; margin: 0 0 1rem; color: #142d28; }
-.pm-pdf-export .pm-print-head img { height: 64px; max-width: 72px; object-fit: contain; }
+.pm-pdf-export, .pm-pdf-export * { color: #000 !important; background-color: #fff !important; background-image: none !important; box-shadow: none !important; text-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pm-pdf-export * { border-color: #777 !important; }
+.pm-pdf-export .pm-print-head { display: flex !important; gap: 1rem; align-items: center; border-bottom: 2px solid #000 !important; padding: 0 0 .7rem; margin: 0 0 1rem; }
+.pm-pdf-export .pm-print-head img { height: 64px; max-width: 72px; object-fit: contain; filter: grayscale(1); }
 .pm-pdf-export .pm-print-head__content { flex: 1; text-align: center; }
 .pm-pdf-export .pm-print-head h2 { font-size: 15pt; font-weight: 900; margin: 0; }
 .pm-pdf-export .pm-print-head h3 { font-size: 13pt; font-weight: 800; margin: .35rem 0 0; }
@@ -178,13 +180,14 @@
 .pm-report-bulk-unit:not(:first-child) { break-before: page; page-break-before: always; }
 @media print {
   @page { size: A4 portrait; margin: 10mm; }
-  body { background: #fff !important; }
+  body, body * { color: #000 !important; background-color: #fff !important; background-image: none !important; box-shadow: none !important; text-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body * { border-color: #777 !important; }
   #sidebar, .mobile-header, .mobile-bottom-nav, .kh-topbar, .kh-footer, .pm-head .pm-actions, .pm-filters, .pm-tabs, .pm-actions, .pm-report-controls, .pm-report-output-actions, button, .sidebar-overlay { display: none !important; }
   .main-responsive { margin: 0 !important; padding: 0 !important; width: 100% !important; }
   .pm-card { box-shadow: none; padding: 0; }
-  .pm-print-head { display: flex; gap: 1rem; align-items: center; border-bottom: 2px solid #000; padding-bottom: .6rem; margin-bottom: .8rem; }
+  .pm-print-head { display: flex; gap: 1rem; align-items: center; border-bottom: 2px solid #000 !important; padding-bottom: .6rem; margin-bottom: .8rem; }
   .pm-print-head__content { flex: 1; text-align: center; }
-  .pm-print-head img { height: 64px; }
+  .pm-print-head img { height: 64px; filter: grayscale(1); }
   .pm-print-head h2 { font-size: 15pt; font-weight: 900; margin: 0; }
   .pm-print-head h3 { font-size: 13pt; font-weight: 800; margin: .3rem 0 0; }
   .pm-print-head p { margin: 0; font-size: 9pt; }
