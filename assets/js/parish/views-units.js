@@ -104,6 +104,7 @@
     const savedTarget = row?.campaign_id ? await P.q(P.from('campaign_targets').select('target_source').eq('campaign_id',row.campaign_id).eq('org_unit_id',unit.id).maybeSingle()).catch(()=>null) : null;
     const targetSource = savedTarget?.target_source || 'manual';
     const targetKinds=[...new Set(P.ref.cats.filter(c=>c.is_active&&!['expense','zaka'].includes(c.kind)).map(c=>c.kind))];
+    let familyRows=[];
     const children = unit.unit_type === 'kigango'
       ? P.ref.units.filter(u => u.is_active && u.parent_id === unit.id && ['jumuiya', 'group'].includes(u.unit_type)).sort((a, b) => P.unitOrder(a.id) - P.unitOrder(b.id) || a.name.localeCompare(b.name))
       : [];
@@ -120,6 +121,13 @@
         ${['jumuiya','group'].includes(unit.unit_type) ? `<label>Jumla itokane na<select name="target_source" data-target-source><option value="manual" ${targetSource==='manual'?'selected':''}>Kiasi nilichoandika</option><option value="families" ${targetSource==='families'?'selected':''}>Jumla ya mgao wa familia</option><option value="parishioners" ${targetSource==='parishioners'?'selected':''}>Jumla ya mgao wa waumini</option></select></label>` : '<input type="hidden" name="target_source" value="manual">'}
         <label data-target-amount ${targetSource!=='manual'?'hidden':''}>Kiasi alichopangiwa (TZS)<input name="amount" type="number" min="0" step="1" inputmode="numeric" ${selfAssessed || targetSource!=='manual' ? '' : 'required'} value="${row && !selfAssessed && targetSource==='manual' ? Number(row.target) || '' : ''}"></label>
         <p class="pm-muted pm-small pm-span2" data-source-summary ${targetSource==='manual'?'hidden':''}>Jumla itahesabiwa moja kwa moja kutoka kwenye mgao wa ${targetSource==='families'?'familia':'waumini'} wa kampeni hii.</p>
+        ${unit.unit_type==='jumuiya' ? `<div class="pm-span2" data-family-source-wrap ${targetSource==='families'?'':'hidden'}>
+          <label class="pm-relall"><input type="checkbox" name="distribute_families" value="true" data-distribute-families> Gawa kwa familia</label>
+          <div class="pm-split" data-family-allocations hidden><p class="pm-muted pm-small">Weka kiasi cha mchango kwa kila familia ya jumuiya hii. Jumla itajumlishwa hapa chini.</p>
+            <div class="pm-split__list" data-family-list><p class="pm-muted pm-small">Inapakia familia…</p></div>
+            <strong class="pm-split__sum" data-family-total>Jumla ya mgao: TZS 0</strong>
+          </div>
+        </div>` : ''}
         <label>Kuanzia<input name="starts_on" type="date" value="${row?.starts_on ? String(row.starts_on).slice(0, 10) : `${year}-01-01`}"></label>
         <label>Mwisho wa kulipa<input name="due_on" type="date" value="${row?.due_on ? String(row.due_on).slice(0, 10) : `${year}-12-31`}"></label>
         <label class="pm-span2">Maelezo (hiari)<input name="notes" value="${P.esc(note(row?.notes))}"></label>
@@ -136,13 +144,38 @@
         const targetLabel = m.querySelector('[data-target-amount]');
         const targetInput = m.querySelector('[name=amount]');
         const source = m.querySelector('[data-target-source]');
+        const familySourceWrap=m.querySelector('[data-family-source-wrap]'),familyToggle=m.querySelector('[data-distribute-families]'),familyAllocations=m.querySelector('[data-family-allocations]'),familyList=m.querySelector('[data-family-list]'),familyTotal=m.querySelector('[data-family-total]');
+        let familiesLoaded=false,familiesLoading=false;
+        const updateFamilyTotal=()=>{
+          if(!familyTotal)return;
+          const total=[...m.querySelectorAll('[data-family-allocation]')].reduce((sum,input)=>sum+(Number(input.value)||0),0);
+          familyTotal.textContent=`Jumla ya mgao: ${P.tzs(total)}`;
+        };
+        const loadFamilyAllocations=async()=>{
+          if(!familyList||familiesLoaded||familiesLoading)return;
+          familiesLoading=true; familyList.innerHTML='<p class="pm-muted pm-small">Inapakia familia…</p>';
+          try{
+            familyRows=await P.q(P.from('families').select('id,family_name,family_code').eq('jumuiya_id',unit.id).eq('status','active').order('family_code').limit(2000));
+            const existing=row?.campaign_id?await P.q(P.from('v_pledge_balances').select('family_id,pledged,paid').eq('campaign_id',row.campaign_id).eq('jumuiya_id',unit.id).eq('status','active').not('family_id','is',null).limit(5000)):[];
+            const amounts=Object.fromEntries(existing.map(x=>[x.family_id,x]));
+            familyList.innerHTML=familyRows.length?familyRows.map(f=>{const allocation=amounts[f.id];return `<label class="pm-split__row"><span>${P.esc(f.family_name)}<small>${P.esc(f.family_code||'Familia')}</small></span><input name="family_${f.id}" type="number" min="0" step="1" inputmode="numeric" data-family-allocation data-family-id="${P.esc(f.id)}" value="${allocation?Number(allocation.pledged):''}" placeholder="TZS"></label>`;}).join(''):'<p class="pm-muted pm-small">Hakuna familia hai kwenye jumuiya hii.</p>';
+            familiesLoaded=true;
+            familyToggle.checked=existing.length>0;
+            familyAllocations.hidden=!familyToggle.checked;
+            m.querySelectorAll('[data-family-allocation]').forEach(input=>input.addEventListener('input',updateFamilyTotal));
+            updateFamilyTotal();
+          }catch(err){familyList.innerHTML=`<p class="pm-alert pm-alert--error">${P.esc(P.friendlyError(err))}</p>`;}
+          finally{familiesLoading=false;}
+        };
         const syncTargetSource=()=>{
           if(!source)return;
           const computed=source.value!=='manual';
           targetLabel.hidden=self.checked||computed;
           targetInput.required=!self.checked&&!computed;
-          m.querySelector('[data-source-summary]').hidden=!computed||self.checked;
+          m.querySelector('[data-source-summary]').hidden=!computed||self.checked||source.value==='families'&&!!familySourceWrap;
           m.querySelector('[data-source-summary]').textContent=`Jumla itahesabiwa moja kwa moja kutoka kwenye mgao wa ${source.value==='families'?'familia':'waumini'} wa kampeni hii.`;
+          if(familySourceWrap){familySourceWrap.hidden=source.value!=='families';if(source.value==='families')loadFamilyAllocations();}
+          if(familyAllocations)familyAllocations.hidden=!familyToggle.checked||source.value!=='families';
           if(computed)targetInput.value='';
           self.disabled=computed;
           if(computed)self.checked=false;
@@ -160,8 +193,17 @@
         };
         self.addEventListener('change', syncSelfAssessed);
         source?.addEventListener('change',syncTargetSource);
+        familyToggle?.addEventListener('change',()=>{familyAllocations.hidden=!familyToggle.checked; if(familyToggle.checked)loadFamilyAllocations();});
+        m.querySelector('form').addEventListener('submit',e=>{
+          if(source?.value==='families'&&familySourceWrap&&!familyToggle.checked){e.preventDefault();e.stopImmediatePropagation();Toast.info('Weka tiki ya “Gawa kwa familia” kisha weka kiasi cha mgao.');return;}
+          if(source?.value==='families'&&familyToggle?.checked){
+            const total=[...m.querySelectorAll('[data-family-allocation]')].reduce((sum,input)=>sum+(Number(input.value)||0),0);
+            if(!familiesLoaded||!familyRows.length||total<=0){e.preventDefault();e.stopImmediatePropagation();Toast.info('Weka mgao kwa angalau familia moja.');return;}
+          }
+        },true);
         syncSelfAssessed();
         syncTargetSource();
+        if(source?.value==='families')loadFamilyAllocations();
         if (!toggle) return;
         const list = m.querySelector('[data-allocations]'), total = m.querySelector('[name=amount]'), summary = m.querySelector('[data-allocation-total]');
         const updateTotal = () => {
@@ -210,11 +252,15 @@
       amount: v.self_assessed === 'true' || v.target_source && v.target_source!=='manual' ? 0 : Number(v.amount) || 0,
       target_source: v.target_source || 'manual',
       starts_on: v.starts_on || null, due_on: v.due_on || null, notes: v.notes || null };
+    let targetResult;
     if (children.length) {
       target.distribute_to_jumuiya = v.distribute_to_jumuiya === 'true';
       target.allocations = children.map(u => ({ org_unit_id: u.id, amount: Number(v[`allocation_${u.id}`]) || 0 }));
-      await P.rpc('set_kigango_targets', { p: target });
-    } else await P.rpc('set_unit_target', { p: target });
+      targetResult=await P.rpc('set_kigango_targets', { p: target });
+    } else targetResult=await P.rpc('set_unit_target', { p: target });
+    if(unit.unit_type==='jumuiya'&&target.target_source==='families'){
+      await P.rpc('set_jumuiya_family_allocations',{p_campaign:targetResult.campaign_id||v.campaign_id,p_jumuiya:unit.id,p_allocations:familyRows.map(f=>({family_id:f.id,amount:Number(v[`family_${f.id}`])||0})),p_pledged_on:target.starts_on,p_due_on:target.due_on});
+    }
     if (!v.campaign_id) await P.loadRef(true);
     Toast.success('Imehifadhiwa.'); P.refresh();
   };
