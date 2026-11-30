@@ -462,8 +462,8 @@
       const scopeOptions=P.unitOptions(scopeTypes,{blank:'Parokia nzima',selected:scope});
       el.innerHTML=`<div class="pm-head"><div><h1 class="pm-h1">Ripoti</h1><p class="pm-muted">Chagua kundi, eneo na ripoti. Kila ripoti huweka tarehe ya kuchapishwa na ukurasa wa A4 unaofaa.</p></div></div>
         <section class="pm-card pm-report-controls"><form class="pm-form pm-report-filters" data-report-form>
-          <label>Kundi la ripoti<select name="group"><option value="">Chagua kundi…</option>${REPORT_GROUPS.map(([v,l])=>`<option value="${v}" ${v===group?'selected':''}>${l}</option>`).join('')}</select></label>
-          <label>Ripoti<select name="type" data-report-type><option value="">Chagua ripoti…</option>${typesOptions}</select></label>
+          <label>Kundi la ripoti<select name="group" required><option value="">Chagua kundi…</option>${REPORT_GROUPS.map(([v,l])=>`<option value="${v}" ${v===group?'selected':''}>${l}</option>`).join('')}</select></label>
+          <label>Ripoti<select name="type" data-report-type required><option value="">Chagua ripoti…</option>${typesOptions}</select></label>
           <label>Mwaka<input type="number" name="year" min="2000" max="2100" value="${year}"></label>
           <label>Eneo<select name="scope">${scopeOptions}</select></label>
           <label>Mpangilio wa ukurasa<select name="orientation"><option value="auto" ${(params.orientation||'auto')==='auto'?'selected':''}>Uliopendekezwa</option><option value="portrait" ${params.orientation==='portrait'?'selected':''}>Portrait</option><option value="landscape" ${params.orientation==='landscape'?'selected':''}>Landscape</option></select></label>
@@ -476,13 +476,14 @@
         <section class="pm-card" data-report-output>${group&&type?P.loading():P.empty('Chagua kundi la ripoti ili kuona aina za ripoti zake.')}</section>`;
       const form=el.querySelector('[data-report-form]'), groupField=form.elements.group, typeField=form.elements.type, campaignWrap=el.querySelector('[data-campaign-wrap]'), freeLabels=el.querySelector('[data-free-labels]'), bulkWrap=el.querySelector('[data-bulk-jumuiya]'), reportOutput=el.querySelector('[data-report-output]');
       const updateReportHint=()=>{
-        if(groupField.value&&typeField.value)return;
-        reportOutput.innerHTML=P.empty(groupField.value?'Kundi limechaguliwa. Sasa chagua aina ya ripoti.':'Chagua kundi la ripoti ili kuona aina za ripoti zake.');
+        const selected=REPORT_TYPES[groupField.value]?.find(([value])=>value===typeField.value);
+        const message=!groupField.value?'Chagua kundi la ripoti ili kuona aina za ripoti zake.':selected?`Umechagua “${selected[1]}”. Bonyeza Tengeneza ripoti kuona matokeo.`:'Kundi limechaguliwa. Chagua aina ya ripoti.';
+        reportOutput.innerHTML=P.empty(message);
       };
       const syncForm=()=>{
         const defs=REPORT_TYPES[groupField.value]||[], previous=typeField.value;
         typeField.replaceChildren(new Option(defs.length?'Chagua ripoti…':'Chagua kundi kwanza…',''),...defs.map(([v,l])=>new Option(l,v)));
-        typeField.value=defs.some(x=>x[0]===previous)?previous:(defs.some(x=>x[0]===type)?type:'');
+        typeField.value=defs.some(x=>x[0]===previous)?previous:(defs.some(x=>x[0]===type)?type:(defs[0]?.[0]||''));
         campaignWrap.hidden=!['family','assigned','kigango','all_kigango','parish_summary'].includes(typeField.value);
         freeLabels.hidden=typeField.value!=='free_form';
         form.elements.scope.innerHTML=P.unitOptions(['kigango','jumuiya'],{blank:'Parokia nzima',selected:scope});
@@ -497,7 +498,9 @@
         updateReportHint();
       };
       groupField.addEventListener('change',syncForm);
+      groupField.addEventListener('input',syncForm);
       typeField.addEventListener('change',syncForm);
+      typeField.addEventListener('input',syncForm);
       form.addEventListener('change',e=>{
         if(e.target.name!=='campaign_id')return; const boxes=[...form.querySelectorAll('[name=campaign_id]:checked')];
         const max=['family','assigned'].includes(typeField.value)?2:0;
