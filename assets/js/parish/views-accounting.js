@@ -474,10 +474,15 @@
           <div class="pm-span2 pm-actions"><button class="pm-btn pm-btn--primary"><span class="material-symbols-outlined">description</span>Tengeneza ripoti</button></div>
         </form></section>
         <section class="pm-card" data-report-output>${group&&type?P.loading():P.empty('Chagua kundi la ripoti ili kuona aina za ripoti zake.')}</section>`;
-      const form=el.querySelector('[data-report-form]'), groupField=form.elements.group, typeField=form.elements.type, campaignWrap=el.querySelector('[data-campaign-wrap]'), freeLabels=el.querySelector('[data-free-labels]'), bulkWrap=el.querySelector('[data-bulk-jumuiya]');
+      const form=el.querySelector('[data-report-form]'), groupField=form.elements.group, typeField=form.elements.type, campaignWrap=el.querySelector('[data-campaign-wrap]'), freeLabels=el.querySelector('[data-free-labels]'), bulkWrap=el.querySelector('[data-bulk-jumuiya]'), reportOutput=el.querySelector('[data-report-output]');
+      const updateReportHint=()=>{
+        if(groupField.value&&typeField.value)return;
+        reportOutput.innerHTML=P.empty(groupField.value?'Kundi limechaguliwa. Sasa chagua aina ya ripoti.':'Chagua kundi la ripoti ili kuona aina za ripoti zake.');
+      };
       const syncForm=()=>{
-        const defs=REPORT_TYPES[groupField.value]||[]; typeField.innerHTML='<option value="">Chagua ripoti…</option>'+defs.map(([v,l])=>`<option value="${v}" ${v===type?'selected':''}>${l}</option>`).join('');
-        if(!defs.some(x=>x[0]===typeField.value)) typeField.value='';
+        const defs=REPORT_TYPES[groupField.value]||[], previous=typeField.value;
+        typeField.replaceChildren(new Option(defs.length?'Chagua ripoti…':'Chagua kundi kwanza…',''),...defs.map(([v,l])=>new Option(l,v)));
+        typeField.value=defs.some(x=>x[0]===previous)?previous:(defs.some(x=>x[0]===type)?type:'');
         campaignWrap.hidden=!['family','assigned','kigango','all_kigango','parish_summary'].includes(typeField.value);
         freeLabels.hidden=typeField.value!=='free_form';
         form.elements.scope.innerHTML=P.unitOptions(['kigango','jumuiya'],{blank:'Parokia nzima',selected:scope});
@@ -489,8 +494,9 @@
         const eligible=typeField.value==='family'?reportCamps.filter(c=>c.giver_level==='family'||['mavuno','ujenzi'].includes(P.ref.catsById[c.category_id]?.kind)):reportCamps;
         campaignWrap.innerHTML=reportCampaignPicker(eligible,checked.filter(id=>eligible.some(c=>c.id===id)),max);
         const lim=campaignWrap.querySelector('[data-campaign-limit]'); if(lim)lim.hidden=!max;
+        updateReportHint();
       };
-      groupField.addEventListener('change',()=>{syncForm();typeField.focus();});
+      groupField.addEventListener('change',syncForm);
       typeField.addEventListener('change',syncForm);
       form.addEventListener('change',e=>{
         if(e.target.name!=='campaign_id')return; const boxes=[...form.querySelectorAll('[name=campaign_id]:checked')];
@@ -498,7 +504,7 @@
         if(max&&boxes.length>max){e.target.checked=false;Toast.info(`Chagua hadi michango ${max}.`);}
         form.querySelector('[data-campaign-count]').textContent=`${form.querySelectorAll('[name=campaign_id]:checked').length} imechaguliwa`;
       });
-      form.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(form),vals=Object.fromEntries(fd),currentType=typeField.value,needsCampaign=['family','assigned','kigango','all_kigango','parish_summary'].includes(currentType);vals.campaigns=[...form.querySelectorAll('[name=campaign_id]:checked')].map(x=>x.value).join(',');if(needsCampaign&&!vals.campaigns){Toast.info('Chagua angalau mchango mmoja.');return;}const selectedUnit=P.ref.unitsById[vals.scope];if(groupField.value==='jumuiya'&&(!selectedUnit||selectedUnit.unit_type==='kigango')&&!form.elements.bulk_jumuiya.checked){Toast.info('Weka tiki ya ripoti ya kila jumuiya ndani ya eneo hili.');return;}if(form.elements.bulk_jumuiya.checked)vals.bulk='1';else delete vals.bulk;delete vals.bulk_jumuiya;P.go('#/reports?'+new URLSearchParams(vals));});
+      form.addEventListener('submit',e=>{e.preventDefault();if(!groupField.value){Toast.info('Chagua kundi la ripoti kwanza.');groupField.focus();return;}if(!typeField.value){Toast.info('Chagua aina ya ripoti.');typeField.focus();return;}const fd=new FormData(form),vals=Object.fromEntries(fd),currentType=typeField.value,needsCampaign=['family','assigned','kigango','all_kigango','parish_summary'].includes(currentType);vals.campaigns=[...form.querySelectorAll('[name=campaign_id]:checked')].map(x=>x.value).join(',');if(needsCampaign&&!vals.campaigns){Toast.info('Chagua angalau mchango mmoja.');return;}const selectedUnit=P.ref.unitsById[vals.scope];if(groupField.value==='jumuiya'&&(!selectedUnit||selectedUnit.unit_type==='kigango')&&!form.elements.bulk_jumuiya.checked&&currentType!=='all_jumuiya'){Toast.info('Weka tiki ya ripoti ya kila jumuiya ndani ya eneo hili.');return;}if(form.elements.bulk_jumuiya.checked)vals.bulk='1';else delete vals.bulk;delete vals.bulk_jumuiya;P.go('#/reports?'+new URLSearchParams(vals));});
       syncForm();
       if(!group||!type)return;
       const out=el.querySelector('[data-report-output]'), campaigns=reportGroupCampaigns(selected,year,type==='family'?c=>c.giver_level==='family'||['mavuno','ujenzi'].includes(P.ref.catsById[c.category_id]?.kind):null);
