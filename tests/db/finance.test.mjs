@@ -234,6 +234,30 @@ test('expenses need a second person; restricted funds cannot be overspent', asyn
   await db.as(U.acct).val(`select public.decide_approval($1, false, 'Haitoshi')`, [big.approval_id]);
 });
 
+test('several expense categories save atomically on one date and return their total', async () => {
+  const key=db.key(), date='2026-07-08';
+  const request={idempotency_key:key,txn_date:date,description:'Matumizi ya siku',payee:'Muuzaji',payment_method:'cash',lines:[
+    {category_id:I['cat:MATUMIZI_JUMLA'],amount:5000},
+    {category_id:I['cat:MATUMIZI_UJENZI'],amount:240000},
+  ]};
+  const result=await db.as(U.treas).rpc('record_expense_batch',request);
+  assert.equal(result.count,2); assert.equal(N(result.total),245000);
+  const saved=await db.asAdmin().q(`select category_id,amount,txn_date,status from public.finance_transactions where idempotency_key in ($1::uuid,$2::uuid) order by amount`,[
+    await db.val(`select md5($1||':1')::uuid`,[key]),await db.val(`select md5($1||':2')::uuid`,[key])]);
+  assert.equal(saved.length,2);
+  assert.ok(saved.every(x=>new Date(x.txn_date).toISOString().slice(0,10)===date&&x.status==='pending'));
+  assert.deepEqual(saved.map(x=>N(x.amount)),[5000,240000]);
+  const retry=await db.as(U.treas).rpc('record_expense_batch',request);
+  assert.equal(retry.count,2);
+  assert.equal(N(await db.asAdmin().val(`select count(*) from public.finance_transactions where idempotency_key in ($1::uuid,$2::uuid)`,[
+    await db.val(`select md5($1||':1')::uuid`,[key]),await db.val(`select md5($1||':2')::uuid`,[key])])),2);
+  const before=N(await db.asAdmin().val(`select count(*) from public.finance_transactions where kind='expense'`));
+  await assert.rejects(db.as(U.treas).rpc('record_expense_batch',{...request,idempotency_key:db.key(),lines:[
+    {category_id:I['cat:MATUMIZI_JUMLA'],amount:1000},{category_id:I['org:jumuiya:Clara'],amount:2000},
+  ]}),/aina halali ya matumizi/);
+  assert.equal(N(await db.asAdmin().val(`select count(*) from public.finance_transactions where kind='expense'`)),before);
+});
+
 test('locked periods and closed years refuse postings', async () => {
   db.asAdmin();
   const period = await db.val(`select ap.id from public.accounting_periods ap join public.financial_years fy on fy.id = ap.financial_year_id

@@ -70,6 +70,11 @@
 .pm-table tfoot td { font-weight: 800; border-top: 2px solid var(--pm-line); border-bottom: 0; background: #f6faf8; }
 .pm-table .pm-report-group th { padding: .5rem .6rem; border-top: 2px solid var(--pm-line); background: #edf3f0; color: var(--pm-ink); font-size: .78rem; letter-spacing: .02em; }
 .pm-table .pm-report-subtotal td { font-weight: 800; border-top: 1px solid var(--pm-line); border-bottom: 2px solid var(--pm-line); }
+.pm-expense-lines-head, .pm-expense-add { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.pm-expense-lines { display: grid; gap: .65rem; }
+.pm-expense-line { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; align-items: end; gap: .65rem; padding: .75rem; border: 1px solid var(--pm-line); border-radius: .8rem; background: #fff; }
+.pm-expense-line .pm-btn { margin-bottom: .05rem; }
+.pm-expense-add { padding: .15rem .25rem .4rem; }
 .pm-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* filters & forms */
@@ -94,6 +99,7 @@
 @keyframes pm-member-field-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 .pm-card.pm-form { padding: 1.25rem; }
 @media (max-width: 640px) { .pm-form { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .pm-expense-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pm-expense-line [data-remove-expense] { grid-column: 1 / -1; justify-self: end; } }
 
 /* payer search */
 .pm-search { position: relative; }

@@ -36,18 +36,40 @@
       const nb = el.querySelector('[data-new]');
       nb && nb.addEventListener('click', async () => {
         const key = P.uuid();
-        const v = await P.modal({ title: 'Rekodi matumizi', wide: true, body: `<div class="pm-form">
-          <label class="pm-span2">Maelezo<input name="description" required></label>
-          <label>Aina ya matumizi<select name="category_id" required>${P.catOptions(['expense'], { blank: 'Chagua…' })}</select></label>
-          <label>Kiasi<input name="amount" type="number" min="1" required></label>
+        const expenseCategories=P.ref.cats.filter(c=>c.kind==='expense'&&c.is_active);
+        const categoryOptions=`<option value="">Chagua matumizi...</option>${expenseCategories.map(c=>`<option value="${c.id}">${P.esc(c.name_sw)}</option>`).join('')}`;
+        const lineHtml=index=>`<div class="pm-expense-line" data-expense-line data-index="${index}">
+          <label>Matumizi<select name="category_${index}" required>${categoryOptions}</select></label>
+          <label>Kiasi (TZS)<input name="amount_${index}" type="number" min="1" step="0.01" inputmode="decimal" required placeholder="0"></label>
+          <button type="button" class="pm-btn pm-btn--sm" data-remove-expense="${index}" aria-label="Ondoa mstari">Ondoa</button>
+        </div>`;
+        const v = await P.modal({ title: 'Rekodi matumizi', wide: true, submit:'Hifadhi matumizi', body: `<div class="pm-form">
+          <div class="pm-span2 pm-expense-lines-head"><strong>Matumizi ya siku moja</strong><span class="pm-muted">Ongeza aina na kiasi kwa kila mstari.</span></div>
+          <div class="pm-span2 pm-expense-lines" data-expense-lines>${lineHtml(0)}</div>
+          <div class="pm-span2 pm-expense-add"><button type="button" class="pm-btn pm-btn--sm" data-add-expense><span class="material-symbols-outlined">add</span>Ongeza matumizi</button><strong>Jumla: <span data-expense-total>${P.tzs(0)}</span></strong></div>
+          <label class="pm-span2">Maelezo ya jumla (hiari)<input name="description" maxlength="240" placeholder="Mfano: Matumizi ya kikao cha jumuiya"></label>
           <label>Tarehe<input name="txn_date" type="date" value="${P.today()}" required></label>
-          <label>Aliyelipwa<input name="payee"></label>
+          <label>Aliyelipwa<input name="payee" maxlength="160"></label>
           <label>Njia<select name="payment_method">${['cash', 'cheque', 'bank_transfer', 'mobile_money'].map(k => `<option value="${k}">${P.METHODS[k]}</option>`).join('')}</select></label>
-          <label>Namba ya kumbukumbu<input name="reference_no"></label>
-        </div>` });
+          <label>Namba ya kumbukumbu<input name="reference_no" maxlength="120"></label>
+        </div>`, onOpen:modal=>{
+          const lines=modal.querySelector('[data-expense-lines]'), total=modal.querySelector('[data-expense-total]');
+          let nextIndex=1;
+          const updateTotal=()=>{const sum=[...lines.querySelectorAll('[name^="amount_"]')].reduce((n,input)=>n+(Number(input.value)||0),0);total.textContent=P.tzs(sum);};
+          modal.querySelector('[data-add-expense]').addEventListener('click',()=>{
+            if(lines.querySelectorAll('[data-expense-line]').length>=20){Toast.info('Unaweza kuweka hadi matumizi 20 kwa mara moja.');return;}
+            lines.insertAdjacentHTML('beforeend',lineHtml(nextIndex++)); updateTotal();
+          });
+          lines.addEventListener('input',updateTotal);
+          lines.addEventListener('change',updateTotal);
+          lines.addEventListener('click',e=>{const b=e.target.closest('[data-remove-expense]');if(!b)return;b.closest('[data-expense-line]').remove();updateTotal();});
+        }});
         if (!v) return;
-        const r = await P.rpc('record_expense', { p: { ...v, idempotency_key: key, amount: Number(v.amount) } });
-        Toast.success(`Imerekodiwa (Na. ${r.txn_no}) — inasubiri idhini.`); P.reload();
+        const lines=Object.entries(v).filter(([name])=>/^category_\d+$/.test(name)).map(([name,category_id])=>{
+          const index=name.slice('category_'.length);return {category_id,amount:Number(v[`amount_${index}`])};
+        });
+        const r = await P.rpc('record_expense_batch', { p: { idempotency_key:key,txn_date:v.txn_date,description:v.description,payee:v.payee,payment_method:v.payment_method,reference_no:v.reference_no,lines } });
+        Toast.success(`Matumizi ${r.count} yamehifadhiwa (${P.tzs(r.total)}) — yanasubiri idhini.`); P.reload();
       });
     },
   };
