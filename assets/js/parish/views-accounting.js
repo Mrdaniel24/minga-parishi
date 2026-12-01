@@ -406,14 +406,9 @@
       const scopeType=P.ref.unitsById[scope]?.unit_type;
       const scopedType=allKigango?'kigango':assignedLevel?(scopeType==='jumuiya'?'jumuiya':assignedLevel):(scopeType==='kigango'||scopeType==='jumuiya'?'jumuiya':'kigango');
       if(assignedLevel&&scopedType==='jumuiya'){
-        const [communityRows,kigangoRows]=await Promise.all([
-          P.rpc('campaign_org_progress',{p_campaign:c.id,p_level:'jumuiya'}),
-          P.rpc('campaign_org_progress',{p_campaign:c.id,p_level:'kigango'}),
-        ]);
+        const communityRows=await P.rpc('campaign_org_progress',{p_campaign:c.id,p_level:'jumuiya'});
         const communityInScope=r=>scopeType==='kigango'?P.kigangoOf(r.org_unit_id)?.id===scope:scopeType==='jumuiya'?r.org_unit_id===scope:true;
-        const kigangoInScope=r=>scopeType==='kigango'?r.org_unit_id===scope:scopeType==='jumuiya'?r.org_unit_id===P.kigangoOf(scope)?.id:true;
         const visibleCommunities=communityRows.filter(communityInScope).map(r=>({...r,kigango_id:P.kigangoOf(r.org_unit_id)?.id||'',name:r.org_unit_name}));
-        const visibleKigangos=kigangoRows.filter(kigangoInScope).map(r=>({...r,kigango_id:r.org_unit_id,name:r.org_unit_name}));
         const kigangos=P.unitsOf('kigango').filter(k=>scopeType==='kigango'?k.id===scope:scopeType==='jumuiya'?k.id===P.kigangoOf(scope)?.id:true);
         const cols=[{key:'org_unit_name',label:'Jumuiya ya Mt.'},{key:'target',label:'Kiasi kilichopangiwa',fmt:P.tzs,cls:'pm-num'},{key:'collected',label:'Kiasi walichotoa',fmt:P.tzs,cls:'pm-num'},{key:'balance_label',label:'Kiasi bado / ziada'},{key:'pct',label:'% ya ukamilifu',fmt:v=>v==null?'—':P.pct(v),cls:'pm-num'}];
         const amount=r=>Number(r?.target)||0, paid=r=>Number(r?.collected)||0;
@@ -432,19 +427,8 @@
           body+=group.map(r=>`<tr><td class="pm-num">${++serial}</td><td>${P.esc(r.org_unit_name)}</td><td class="pm-num">${P.tzs(amount(r))}</td><td class="pm-num">${P.tzs(paid(r))}</td><td>${balanceLabel(amount(r),paid(r))}</td><td class="pm-num">${amount(r)?P.pct(paid(r)/amount(r)*100):'—'}</td></tr>`).join('');
           body+=subtotal(`JUMLA - ${k.name.toUpperCase()}`,group);
         }
-        const directRows=scopeType==='jumuiya'?[]:visibleKigangos.map(k=>{
-          const kids=visibleCommunities.filter(j=>j.kigango_id===k.kigango_id);
-          return {...k,target:Math.max(amount(k)-P.sum(kids,'target'),0),collected:Math.max(paid(k)-P.sum(kids,'collected'),0)};
-        }).filter(r=>r.target||r.collected);
-        if(directRows.length){
-          let directSerial=0;
-          body+='<tr class="pm-report-group"><th colspan="6">VIGANGONI</th></tr>';
-          body+=directRows.map(r=>`<tr><td class="pm-num">${++directSerial}</td><td>${P.esc(r.org_unit_name)}</td><td class="pm-num">${P.tzs(amount(r))}</td><td class="pm-num">${P.tzs(paid(r))}</td><td>${balanceLabel(amount(r),paid(r))}</td><td class="pm-num">${amount(r)?P.pct(paid(r)/amount(r)*100):'—'}</td></tr>`).join('');
-          body+=subtotal('JUMLA VIGANGONI',directRows);
-          allRows.push(...directRows);
-        }
         if(!allRows.length){html+=`<h2 class="pm-h3">${P.esc(c.name)}</h2>${P.empty('Hakuna mgao wa jumuiya au kigango kwa mchango huu.')}`;sets.push({campaign:c.name,rows:[]});continue;}
-        const grandLabel=scopeType==='kigango'?`JUMLA - ${P.ref.unitsById[scope]?.name||'KIGANGO'}`:scopeType==='jumuiya'?'JUMLA YA JUMUIYA HII':'JUMLA VIGANGO VYOTE';
+        const grandLabel=scopeType==='kigango'?`JUMLA - ${P.ref.unitsById[scope]?.name||'KIGANGO'}`:scopeType==='jumuiya'?'JUMLA YA JUMUIYA HII':'JUMLA JUMUIYA ZOTE';
         body+=subtotal(grandLabel,allRows);
         html+=`<h2 class="pm-h3">${P.esc(c.name)}</h2><div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>SN</th>${cols.map(col=>`<th>${P.esc(col.label)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
         sets.push({campaign:c.name,rows:allRows});
