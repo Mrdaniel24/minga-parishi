@@ -68,6 +68,8 @@
 .pm-table td { padding: .6rem; border-bottom: 1px solid var(--pm-line); vertical-align: top; }
 .pm-table tbody tr:hover { background: #f6faf8; }
 .pm-table tfoot td { font-weight: 800; border-top: 2px solid var(--pm-line); border-bottom: 0; background: #f6faf8; }
+.pm-table .pm-report-group th { padding: .5rem .6rem; border-top: 2px solid var(--pm-line); background: #edf3f0; color: var(--pm-ink); font-size: .78rem; letter-spacing: .02em; }
+.pm-table .pm-report-subtotal td { font-weight: 800; border-top: 1px solid var(--pm-line); border-bottom: 2px solid var(--pm-line); }
 .pm-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* filters & forms */
