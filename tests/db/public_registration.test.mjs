@@ -18,14 +18,14 @@ before(async () => {
     values ($1,'Familia Iliyopo',$2) returning id`, [parish,jumuiya]);
 });
 
-test('self-registration RPC is server-only; public family lookup returns only one jumuiya', async () => {
+test('old self-registration RPC stays closed; public family lookup returns only one jumuiya', async () => {
   assert.equal(await db.val(`select has_function_privilege('anon','public.register_member_family(jsonb)','execute')`), false);
   assert.equal(await db.val(`select has_function_privilege('authenticated','public.register_member_family(jsonb)','execute')`), false);
-  assert.equal(await db.val(`select has_function_privilege('service_role','public.register_member_family(jsonb)','execute')`), true);
+  assert.equal(await db.val(`select has_function_privilege('service_role','public.register_member_family(jsonb)','execute')`), false);
   assert.equal(await db.val(`select has_function_privilege('service_role','public.consume_registration_attempt(text,text)','execute')`), true);
   assert.equal(await db.val(`select has_function_privilege('anon','public.consume_registration_attempt(text,text)','execute')`), false);
   const rows = await db.q('select * from public.public_signup_families($1)', [jumuiya]);
-  assert.deepEqual(rows, [{ id:family, family_name:'Familia Iliyopo', family_code:null }]);
+  assert.deepEqual(rows, [{ id:family, family_name:'Familia Iliyopo', family_code:'01' }]);
   assert.deepEqual(await db.q('select * from public.public_signup_families($1)', [I['org:jumuiya:Dominico']]), []);
 });
 

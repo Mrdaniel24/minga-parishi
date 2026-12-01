@@ -148,18 +148,20 @@ test('accounts by phone: the administrator creates them, resets passwords, switc
   assert.equal(await db.asAdmin().val(`select public.normalize_phone('0712 345 678')`), '255712345678');
   assert.equal(await db.val(`select public.normalize_phone('+255-754-000-111')`), '255754000111');
   assert.equal(await db.val(`select public.normalize_phone('12')`), null);
+  const accountPerson = await db.asAdmin().val(`insert into public.parishioners (parish_id, full_name, jumuiya_id, phone)
+    values (public.default_parish_id(), 'Katibu Clara', $1, '0713 111 222') returning id`, [CLARA()]);
   const r = await db.as(U.admin).val(`select public.admin_create_user($1::jsonb)`, [JSON.stringify({
-    full_name: 'Katibu Clara', phone: '0713 111 222', password: 'siri123', role_code: 'jumuiya_leader', org_unit_id: CLARA(), parishioner_id: U.pA1 })]);
+    full_name: 'Katibu Clara', phone: '0713 111 222', password: 'siri123', role_code: 'jumuiya_leader', org_unit_id: CLARA() })]);
   db.asAdmin();
   const u = await db.one(`select email, encrypted_password from auth.users where id = $1`, [r.id]);
   assert.equal(u.email, '255713111222@simu.parokia.local');
   assert.equal(u.encrypted_password, await db.val(`select extensions.crypt('siri123', 'x$')`));
   assert.deepEqual(await db.one(`select full_name, phone from public.profiles where id = $1`, [r.id]), { full_name: 'Katibu Clara', phone: '255713111222' });
   assert.equal(await db.val(`select role_code from public.parish_user_roles where user_id = $1`, [r.id]), 'jumuiya_leader');
-  assert.equal(await db.val(`select profile_id from public.parishioners where id = $1`, [U.pA1]), r.id);
+  assert.equal(await db.val(`select profile_id from public.parishioners where id = $1`, [accountPerson]), r.id);
   // the same number twice, a bad number, a short password
   const mk = p => db.as(U.admin).val(`select public.admin_create_user($1::jsonb)`, [JSON.stringify(p)]);
-  await assert.rejects(mk({ full_name: 'X', phone: '0713111222', password: 'siri123' }), /ipo tayari|inatumiwa/);
+  await assert.rejects(mk({ full_name: 'X', phone: '0713111222', password: 'siri123' }), /ipo tayari|inatumiwa|tayari imeunganishwa/);
   await assert.rejects(mk({ full_name: 'X', phone: '12', password: 'siri123' }), /si sahihi/);
   await assert.rejects(mk({ full_name: 'X', phone: '0713111333', password: '123' }), /6/);
   await assert.rejects(db.as(U.clerk).val(`select public.admin_create_user($1::jsonb)`, [JSON.stringify({ full_name: 'X', phone: '0713111444', password: 'siri123' })]), /ruhusa/);

@@ -111,7 +111,10 @@ revoke execute on function public.delete_attendance(uuid) from public, anon;
 grant execute on function public.delete_attendance(uuid) to authenticated;
 
 -- each member of a jumuiya with their attendance in a year (caller's rights)
-create or replace function public.attendance_summary(p_unit uuid, p_year int)
+-- The returned columns were extended later; dropping first keeps the original
+-- migration safe when the generated setup script is rerun from the beginning.
+drop function if exists public.attendance_summary(uuid, int);
+create function public.attendance_summary(p_unit uuid, p_year int)
 returns table (parishioner_id uuid, full_name text, family_id uuid, sessions int, present int, excused int, absent int, rate numeric)
 language sql stable security invoker set search_path = public as $$
   with s as (

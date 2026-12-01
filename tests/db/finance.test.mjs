@@ -222,7 +222,7 @@ test('expenses need a second person; restricted funds cannot be overspent', asyn
   assert.equal(e.status, 'pending_approval');
   const before = N(await db.asAdmin().val(`select public.parish_dashboard(2026)->'totals'->>'expenses_year'`));
   assert.equal(before, 0);
-  await assert.rejects(db.as(U.treas).val(`select public.decide_approval($1, true)`, [e.approval_id]), /separation of duties/);
+  await assert.rejects(db.as(U.treas).val(`select public.decide_approval($1, true)`, [e.approval_id]), /Huwezi kuidhinisha ombi lako mwenyewe/);
   await assert.rejects(db.as(U.clerk).val(`select public.decide_approval($1, true)`, [e.approval_id]), /ruhusa/);
   const ok = await db.as(U.acct).val(`select public.decide_approval($1, true, 'Sawa')`, [e.approval_id]);
   assert.equal(ok.status, 'approved');
@@ -230,7 +230,7 @@ test('expenses need a second person; restricted funds cannot be overspent', asyn
 
   const big = await db.as(U.treas).rpc('record_expense', { idempotency_key: db.key(), amount: 99000000, category_id: I['cat:MATUMIZI_UJENZI'],
                                                             description: 'Saruji', txn_date: '2026-07-06' });
-  await assert.rejects(db.as(U.acct).val(`select public.decide_approval($1, true)`, [big.approval_id]), /restricted fund/);
+  await assert.rejects(db.as(U.acct).val(`select public.decide_approval($1, true)`, [big.approval_id]), /hauna fedha za kutosha/);
   await db.as(U.acct).val(`select public.decide_approval($1, false, 'Haitoshi')`, [big.approval_id]);
 });
 
