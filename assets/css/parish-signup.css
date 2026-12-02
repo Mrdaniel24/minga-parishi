@@ -33,3 +33,18 @@
 @keyframes splash-in{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @media(max-width:760px){.signup-layout:has(#intro:not([hidden])){padding:8px 0 20px}.signup-layout:has(#intro:not([hidden])) .signup-card{width:100%;min-height:min(680px,calc(100svh - 112px));border-radius:24px;background-position:58% center}.intro{min-height:min(680px,calc(100svh - 112px));padding:36px 24px 22px}.intro-icon{width:58px;height:58px;border-radius:19px}.intro h2{font-size:clamp(34px,10vw,48px)}.intro>.intro-content p{font-size:13px}.intro-bottom{margin-top:34px}.intro-actions .signup-btn--primary{min-width:145px}}
 @media(prefers-reduced-motion:reduce){.intro-enter{animation:none}}
+
+/* The welcome introduction fills the whole screen, without a framed card. */
+body:has(#intro:not([hidden])){background:#00392f}
+.signup-shell:has(#intro:not([hidden])){width:100%;max-width:none;min-height:100svh;padding:0}
+.signup-shell:has(#intro:not([hidden])) .signup-nav{position:absolute;z-index:3;inset:0 0 auto;height:82px;padding-inline:clamp(22px,5vw,76px)}
+.signup-shell:has(#intro:not([hidden])) .signup-brand,.signup-shell:has(#intro:not([hidden])) .signup-login{color:#fff}
+.signup-shell:has(#intro:not([hidden])) .signup-brand__mark{background:#f5c32f;color:#063e33}
+.signup-layout:has(#intro:not([hidden])){width:100%;min-height:100svh;padding:0}
+.signup-layout:has(#intro:not([hidden])) .signup-card{width:100%;min-height:100svh;border:0;border-radius:0;background:linear-gradient(110deg,rgba(0,53,43,.82),rgba(0,67,52,.58)),url('../images/login-dashboard-wide.png') center/cover;color:#fff;box-shadow:none}
+.signup-layout:has(#intro:not([hidden])) .signup-card:before{width:min(72vw,760px);height:min(72vw,760px);right:-20vw;top:-38vw;border-color:#ffffff17}
+.signup-layout:has(#intro:not([hidden])) .signup-card:after{width:min(54vw,560px);height:min(54vw,560px);right:-12vw;top:-28vw}
+.intro{width:100%;min-height:100svh;padding:115px 24px 42px}
+.intro-bottom{margin-top:54px}
+.signup-shell:has(#intro:not([hidden])) .signup-footer{display:none}
+@media(max-width:760px){.signup-shell:has(#intro:not([hidden])) .signup-nav{height:72px;padding-inline:20px}.signup-layout:has(#intro:not([hidden])) .signup-card{min-height:100svh;background-position:60% center}.intro{min-height:100svh;padding:105px 24px 32px}.intro-bottom{margin-top:44px}}
