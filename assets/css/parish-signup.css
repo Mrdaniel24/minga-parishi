@@ -5,3 +5,31 @@
 @media(max-width:760px){.signup-shell{padding:0 16px}.signup-nav{height:70px}.signup-brand{font-size:14px}.signup-brand__mark{width:37px;height:37px;border-radius:13px}.signup-login{font-size:11px}.signup-layout{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:10px 0 24px}.signup-aside{min-height:auto;padding:22px 23px 20px;border-radius:22px}.signup-eyebrow{font-size:8px}.signup-aside h1{margin:20px 0 9px;font-size:35px}.signup-aside>p{max-width:55ch;margin:0;font-size:12px;line-height:1.65}.signup-aside__flow{gap:6px;margin-top:17px;font-size:9px}.signup-aside__flow span{padding:7px 9px}.signup-aside__flow i{width:9px}.signup-aside__note{display:none}.signup-orbit--one{width:180px;height:180px;top:28px}.signup-orbit--two{width:130px;height:130px;top:52px}.signup-card{min-height:530px;padding:22px 18px;border-radius:22px}.intro{min-height:465px}.intro h2{font-size:28px}.intro>p{font-size:12px}.intro-steps{gap:8px;margin:20px 0}.intro-steps>div{padding:10px}.intro-steps small{font-size:9px}.step-content{min-height:340px}.step-heading{gap:10px;margin-bottom:19px}.step-heading>.material-symbols-outlined{flex-basis:37px;width:37px;height:37px;border-radius:12px;font-size:20px}.step-heading h2{font-size:20px}.step-heading p{font-size:10px}.field input{min-height:45px;font-size:11px}.field>span{font-size:9px}.form-grid{gap:9px}.plan-grid{grid-template-columns:1fr;gap:10px}.plan-card{min-height:0;padding:15px;border-radius:13px}.plan-name{min-height:0;font-size:11px}.plan-price{font-size:19px}.plan-period{min-height:0;font-size:9px}.plan-features{gap:8px;margin:11px 0}.plan-features>span{font-size:9px}.plan-cta{min-height:36px;font-size:9px}.plan-card>small{font-size:8px}.plan-card--featured{transform:none}.plan-card--featured:hover{transform:translateY(-3px)}.community-groups{max-height:340px}.signup-footer{font-size:8px}}
 @media(max-width:390px){.signup-aside h1{font-size:31px}.form-grid{grid-template-columns:1fr}.step-content{min-height:365px}.plan-card{padding-inline:7px}.plan-name{font-size:8px}.plan-price{font-size:14px}.plan-features>span{font-size:6.5px}.signup-footer span:last-child{max-width:48%;line-height:1.4}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Focused, splash-screen introduction before the registration wizard. */
+.signup-layout:has(#intro:not([hidden])){display:flex;justify-content:center;align-items:center;padding-block:12px 34px}
+.signup-layout:has(#intro:not([hidden])) .signup-aside{display:none}
+.signup-layout:has(#intro:not([hidden])) .signup-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,1000px);min-height:590px;padding:0;border:1px solid #ffffff85;border-radius:30px;background:linear-gradient(110deg,rgba(0,53,43,.88),rgba(0,67,52,.72)),url('../images/login-dashboard-wide.png') center 52%/cover;color:#fff;box-shadow:0 32px 100px rgba(0,47,38,.25)}
+.signup-layout:has(#intro:not([hidden])) .signup-card:before,.signup-layout:has(#intro:not([hidden])) .signup-card:after{content:"";position:absolute;z-index:-1;border:1px solid #ffffff24;border-radius:50%;pointer-events:none}
+.signup-layout:has(#intro:not([hidden])) .signup-card:before{width:440px;height:440px;right:-150px;top:-190px}
+.signup-layout:has(#intro:not([hidden])) .signup-card:after{width:310px;height:310px;right:-84px;top:-125px;border-color:#f4c83d40}
+.intro{position:relative;min-height:590px;padding:54px clamp(24px,8vw,100px) 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff}
+.intro-content{display:flex;flex-direction:column;align-items:center;max-width:650px;margin:auto}
+.intro-icon{width:66px;height:66px;margin:0 0 24px;border:1px solid #ffffff48;border-radius:22px;background:#ffffff16;color:#ffd34e;box-shadow:0 12px 34px #001f193b;backdrop-filter:blur(12px)}
+.intro-icon .material-symbols-outlined{font-size:31px}
+.intro-kicker{color:#f7d66a;font-size:10px;letter-spacing:.2em}
+.intro h2{margin:16px 0 12px;color:#fff;font-size:clamp(34px,5.3vw,58px);letter-spacing:-.065em;line-height:1.06;font-weight:800;text-wrap:balance}
+.intro> .intro-content p{max-width:48ch;margin:0;color:#e0eee8;font-size:15px;line-height:1.8;text-wrap:pretty}
+.intro-bottom{width:min(100%,650px);margin:44px auto 0}
+.intro-dots{display:flex;justify-content:center;gap:7px;margin-bottom:22px}
+.intro-dots i{width:6px;height:6px;border-radius:99px;background:#ffffff6b;transition:width .35s ease,background .35s ease}
+.intro-dots i.is-active{width:24px;background:#f6c637}
+.intro-actions{justify-content:space-between;gap:18px}
+.intro-actions .text-btn{color:#e2eee8;font-size:11px}
+.intro-actions .text-btn:hover{color:#fff}
+.intro-actions .signup-btn--primary{min-width:164px;min-height:50px;border-radius:15px;background:#f5c32f;color:#063e33;box-shadow:0 10px 32px #001f1940}
+.intro-actions .signup-btn--primary:hover:not(:disabled){background:#ffcf3e;box-shadow:0 15px 38px #001f1955}
+.intro-enter{animation:splash-in .55s cubic-bezier(.2,.75,.25,1) both}
+@keyframes splash-in{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:760px){.signup-layout:has(#intro:not([hidden])){padding:8px 0 20px}.signup-layout:has(#intro:not([hidden])) .signup-card{width:100%;min-height:min(680px,calc(100svh - 112px));border-radius:24px;background-position:58% center}.intro{min-height:min(680px,calc(100svh - 112px));padding:36px 24px 22px}.intro-icon{width:58px;height:58px;border-radius:19px}.intro h2{font-size:clamp(34px,10vw,48px)}.intro>.intro-content p{font-size:13px}.intro-bottom{margin-top:34px}.intro-actions .signup-btn--primary{min-width:145px}}
+@media(prefers-reduced-motion:reduce){.intro-enter{animation:none}}

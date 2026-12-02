@@ -30,17 +30,17 @@
       </aside>
 
       <section class="signup-card" id="signup-card" aria-live="polite">
-        <div id="intro" class="intro">
-          <div class="intro-icon"><span class="material-symbols-outlined">account_tree</span></div>
-          <div class="intro-kicker">MAELEKEZO YA USAJILI</div>
-          <h2>Tuanze kwa hatua chache.</h2>
-          <p>Utaweka taarifa za parokia, kuongeza vigango na jumuiya kama unazo tayari, kisha utafungua akaunti yako ya msimamizi.</p>
-          <div class="intro-steps">
-            <div><span>01</span><section><b>Taarifa za parokia</b><small>Jina na eneo la parokia yako.</small></section></div>
-            <div><span>02</span><section><b>Muundo wake</b><small>Vigango na jumuiya. Unaweza kuruka na kuongeza baadaye.</small></section></div>
-            <div><span>03</span><section><b>Akaunti na kifurushi</b><small>Fungua wasifu wako kisha chagua namna ya kuanza.</small></section></div>
+        <div id="intro" class="intro" aria-live="polite">
+          <div class="intro-content" id="intro-content">
+            <div class="intro-icon"><span class="material-symbols-outlined" id="intro-icon">church</span></div>
+            <div class="intro-kicker" id="intro-kicker">KARIBU PAROKIA</div>
+            <h2 id="intro-title">Tuanze na parokia yako.</h2>
+            <p id="intro-copy">Fungua nafasi ya parokia yako, kisha panga taarifa zake hatua kwa hatua.</p>
           </div>
-          <div class="intro-actions"><button class="signup-btn signup-btn--primary" id="start">Anza usajili <span>→</span></button><button class="text-btn" id="skip-intro">Ruka maelekezo</button></div>
+          <div class="intro-bottom">
+            <div class="intro-dots" aria-label="Hatua za maelekezo"><i class="is-active"></i><i></i><i></i></div>
+            <div class="intro-actions"><button class="text-btn" id="skip-intro" type="button">Ruka maelekezo</button><button class="signup-btn signup-btn--primary" id="start" type="button">Endelea <span>→</span></button></div>
+          </div>
         </div>
 
         <div id="wizard" hidden>
@@ -72,6 +72,12 @@
 <script>
 (() => {
   const intro=document.getElementById('intro'),wizard=document.getElementById('wizard'),success=document.getElementById('success');
+  const introSlides=[
+    {icon:'church',kicker:'KARIBU PAROKIA',title:'Tuanze na parokia yako.',copy:'Fungua nafasi ya parokia yako, kisha panga taarifa zake hatua kwa hatua.'},
+    {icon:'account_tree',kicker:'MUUNDO WA PAROKIA',title:'Panga vigango na jumuiya.',copy:'Weka vigango kwanza, kisha jumuiya chini ya kigango chake. Unaweza kuruka na kuongeza baadaye.'},
+    {icon:'admin_panel_settings',kicker:'AKAUNTI YAKO',title:'Utakuwa msimamizi wa parokia.',copy:'Weka jina na simu yako, tengeneza nenosiri, kisha chagua kifurushi cha kuanzia.'}
+  ];
+  let introIndex=0;
   const content=document.getElementById('step-content'),title=document.getElementById('step-title'),kicker=document.getElementById('step-kicker');
   const progress=document.getElementById('progress-bar'),message=document.getElementById('message'),next=document.getElementById('next'),back=document.getElementById('back'),skip=document.getElementById('skip-step');
   document.getElementById('year').textContent=new Date().getFullYear();
@@ -80,8 +86,9 @@
   let index=0,busy=false,nameTimer=null;
   const esc=value=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const say=(text,error=true)=>{message.hidden=!text;message.textContent=text;message.classList.toggle('is-error',error);message.classList.toggle('is-ok',!error)};
+  function renderIntro(){const slide=introSlides[introIndex],content=document.getElementById('intro-content');content.classList.remove('intro-enter');void content.offsetWidth;content.classList.add('intro-enter');document.getElementById('intro-icon').textContent=slide.icon;document.getElementById('intro-kicker').textContent=slide.kicker;document.getElementById('intro-title').textContent=slide.title;document.getElementById('intro-copy').textContent=slide.copy;intro.querySelectorAll('.intro-dots i').forEach((dot,i)=>dot.classList.toggle('is-active',i===introIndex));document.getElementById('start').innerHTML=introIndex===introSlides.length-1?'Anza usajili <span>→</span>':'Endelea <span>→</span>';document.getElementById('skip-intro').textContent=introIndex===introSlides.length-1?'Ruka maelekezo':'Ruka'}
   function start(){intro.hidden=true;wizard.hidden=false;index=0;render()}
-  document.getElementById('start').addEventListener('click',start);document.getElementById('skip-intro').addEventListener('click',start);
+  document.getElementById('start').addEventListener('click',()=>{if(introIndex<introSlides.length-1){introIndex++;renderIntro()}else start()});document.getElementById('skip-intro').addEventListener('click',start);renderIntro();
   function input(id,label,value,placeholder='',type='text',attrs=''){return `<label class="field" for="${id}"><span>${label}</span><input id="${id}" type="${type}" value="${esc(value)}" placeholder="${placeholder}" ${attrs} autocomplete="off"></label>`}
   function bind(id,key,transform=x=>x){const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{state[key]=transform(el.value);say('');if(key==='parish')checkName(el.value)})}
   async function checkName(value){clearTimeout(nameTimer);const slot=document.getElementById('name-state');if(!slot)return;const name=String(value||'').trim();if(name.length<3){slot.textContent='';slot.className='name-state';return}slot.textContent='Tunaangalia…';slot.className='name-state is-loading';nameTimer=setTimeout(async()=>{try{const response=await fetch(`api/parish-signup?name=${encodeURIComponent(name)}`,{cache:'no-store'});const result=await response.json();if(document.getElementById('parish-name')?.value.trim()!==name)return;slot.textContent=result.message||'';slot.className='name-state '+(result.available?'is-ok':'is-bad')}catch{slot.textContent='Imeshindikana kuangalia jina. Jaribu tena.';slot.className='name-state is-bad'}},350)}
