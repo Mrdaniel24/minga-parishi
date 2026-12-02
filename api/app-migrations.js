@@ -16,7 +16,9 @@ module.exports=async function applyPrivateMigrations(){
     if(!table.rows[0].name)throw new Error('Schema migration ledger is missing.');
     const results=[];
     for(const migration of MIGRATIONS){
-      const sql=fs.readFileSync(path.join(__dirname,'..','database',migration.file),'utf8');
+      // Keep the runtime migrations beside the Node app so production does not
+      // depend on shipping the development-only database/ tree into web root.
+      const sql=fs.readFileSync(path.join(__dirname,migration.file),'utf8');
       if(!sql.startsWith(migration.marker))throw new Error(`Migration marker missing: ${migration.id}`);
       const checksum=crypto.createHash('sha256').update(sql).digest('hex');
       await client.query('begin');
