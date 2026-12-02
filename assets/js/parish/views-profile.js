@@ -8,7 +8,7 @@
       const p = P.profile;
       let photoUrl = '';
       if (p.avatar_url) {
-        const { data } = await supabase.storage.from('avatars').createSignedUrl(p.avatar_url, 3600);
+        const { data } = await ParishDB.storage.from('avatars').createSignedUrl(p.avatar_url, 3600);
         photoUrl = data?.signedUrl || '';
       }
       const photo = photoUrl ? `<img class="pm-profile-photo" src="${P.esc(photoUrl)}" alt="Picha ya wasifu">` : `<span class="material-symbols-outlined">account_circle</span>`;
@@ -36,12 +36,12 @@
           const digits = phone.replace(/\D/g, '');
           const normalizedPhone = /^0[67]\d{8}$/.test(digits) ? `+255${digits.slice(1)}` : /^[67]\d{8}$/.test(digits) ? `+255${digits}` : /^255[67]\d{8}$/.test(digits) ? `+${digits}` : phone ? null : '';
           if (phone && !normalizedPhone) throw new Error('Andika namba sahihi ya simu ya Tanzania.');
-          const { data: { user } = {} } = await supabase.auth.getUser();
+          const { data: { user } = {} } = await ParishDB.auth.getUser();
           const currentDigits = String(user?.phone || '').replace(/\D/g, '');
           if (!normalizedPhone && currentDigits) throw new Error('Thibitisha namba mpya kabla ya kubadilisha simu iliyounganishwa na akaunti.');
           if (normalizedPhone && normalizedPhone.replace(/\D/g, '') !== currentDigits) {
             if (pendingPhone !== normalizedPhone) {
-              const { error } = await supabase.auth.updateUser({ phone: normalizedPhone });
+              const { error } = await ParishDB.auth.updateUser({ phone: normalizedPhone });
               if (error) throw new Error(P.friendlyError(error));
               pendingPhone = normalizedPhone;
               f.querySelector('[data-phone-otp]').hidden = false;
@@ -51,7 +51,7 @@
             }
             const token = String(d.get('phone_otp') || '').trim();
             if (!/^\d{6}$/.test(token)) throw new Error('Weka msimbo wa tarakimu 6 tuliotuma kwa simu mpya.');
-            const { error } = await supabase.auth.verifyOtp({ phone: pendingPhone, token, type: 'phone_change' });
+            const { error } = await ParishDB.auth.verifyOtp({ phone: pendingPhone, token, type: 'phone_change' });
             if (error) throw new Error(P.friendlyError(error));
             updates.phone = normalizedPhone.replace(/\D/g, '');
           } else if (!normalizedPhone) updates.phone = null;
@@ -60,13 +60,13 @@
             if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 3 * 1024 * 1024) throw new Error('Chagua picha ya JPG, PNG au WebP isiyozidi MB 3.');
             const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' })[file.type];
             const path = `${p.id}/avatar.${ext}`;
-            const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type });
+            const { error } = await ParishDB.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type });
             if (error) throw new Error(P.friendlyError(error));
             updates.avatar_url = path;
           }
           const authUpdates = { data: { full_name: name } };
           if (password) authUpdates.password = password;
-          const { error: authError } = await supabase.auth.updateUser(authUpdates);
+          const { error: authError } = await ParishDB.auth.updateUser(authUpdates);
           if (authError) throw new Error(P.friendlyError(authError));
           const { error } = await P.from('profiles').update(updates).eq('id', p.id);
           if (error) throw new Error(P.friendlyError(error));

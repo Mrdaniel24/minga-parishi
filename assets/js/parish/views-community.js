@@ -234,7 +234,7 @@
         { empty: 'Hakuna SMS zilizoandaliwa bado.' })}</section>`;
 
     const send = async (id, btn) => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await ParishDB.auth.getSession();
       const r = await P.busy(btn, async () => {
         const res = await fetch(new URL('../api/sms', location.href), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
           body: JSON.stringify({ message_id: id }) });

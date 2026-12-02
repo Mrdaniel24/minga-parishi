@@ -5,6 +5,9 @@ node_modules/
 .env
 .env.local
 .env.*.local
+api/.parokia-api-db.json
+.parokia-db.json
+database/supabase/.temp/
 
 # IDE / Editor
 .vscode/

@@ -55,7 +55,7 @@
         bubble('user', text.trim());
         const waiting = bubble('assistant', 'Natafuta taarifa zinazoruhusiwa…'); waiting.classList.add('is-pending');
         try {
-          const { data: { session } = {} } = await supabase.auth.getSession();
+          const { data: { session } = {} } = await ParishDB.auth.getSession();
           if (!session?.access_token) throw new Error('Ingia tena ili kutumia msaidizi.');
           const payload = {
             question: text.trim(), subject: el.querySelector('[data-ai-subject]')?.value || '',

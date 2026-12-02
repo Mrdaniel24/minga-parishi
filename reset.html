@@ -69,9 +69,8 @@
       <a class="link" href="login.html">← Rudi kuingia</a>
     </form>
   </section>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js"></script>
-<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/parish-api-client.js"></script>
 <script>
 (() => {
   const form = document.getElementById('reset'), msg = document.getElementById('msg'), go = document.getElementById('go');
@@ -84,7 +83,7 @@
     if (a.length < 8) { say('Nenosiri liwe na herufi 8 au zaidi.'); return; }
     if (a !== b) { say('Manenosiri mawili hayalingani.'); return; }
     go.disabled = true;
-    const { error } = await supabase.auth.updateUser({ password: a, data: { must_change_password: false } });
+    const { error } = await ParishDB.auth.updateUser({ password: a, data: { must_change_password: false } });
     go.disabled = false;
     if (error) { say(/session|auth/i.test(error.message) ? 'Kiungo kimeisha muda. Omba kiungo kipya kwenye ukurasa wa kuingia.' : error.message); return; }
     say('Nenosiri limebadilishwa. Unapelekwa kwenye mfumo…', true);

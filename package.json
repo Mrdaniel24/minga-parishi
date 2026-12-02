@@ -2,14 +2,20 @@
   "name": "minga-parish-management-system",
   "version": "1.0.0",
   "private": true,
-  "description": "Minga Parish Management System. Static frontend + Supabase. npm runs the database tests and the local development server.",
+  "description": "Parokia management system with a Node.js API and private PostgreSQL database.",
   "scripts": {
+    "start": "node server.js",
     "test": "node --test \"tests/db/*.test.mjs\"",
     "dev": "node tools/dev/local-supabase.mjs --port 5600",
     "seed:build": "python -I tools/migration/build_seed.py",
-    "setup:sql": "node tools/supabase/build_setup_sql.mjs"
+    "setup:sql": "node tools/ifastnet/build_schema.mjs",
+    "setup:ifastnet": "node tools/ifastnet/build_schema.mjs",
+    "setup:ifastnet-rls": "node tools/ifastnet/build_rls.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.10"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }

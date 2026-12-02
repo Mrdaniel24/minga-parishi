@@ -16,14 +16,13 @@
     <button class="pm-btn" onclick="window.close()">Funga</button></div>
   <article id="receipt" class="pm-receipt"><p class="pm-muted">Inapakia risiti…</p></article>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
 <script src="../assets/js/config.js"></script>
-<script src="../assets/js/supabase-client.js"></script>
+<script src="../assets/js/parish-api-client.js"></script>
 <script src="../assets/js/parish/core.js"></script>
 <script>
 (async () => {
   const P = window.Parish, box = document.getElementById('receipt');
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: { session } } = await ParishDB.auth.getSession();
   if (!session) { location.href = '../login.html'; return; }
   const params = new URLSearchParams(location.search);
   try {
@@ -56,11 +55,11 @@
         <p class="pm-muted">Mfumo wa Usimamizi wa Parokia</p></footer>`;
     document.title = `Risiti ${r.receipt_no}`;
     document.getElementById('print').addEventListener('click', async () => {
-      await supabase.rpc('mark_receipt_printed', { p_receipt: r.id }); window.print();
+      await ParishDB.rpc('mark_receipt_printed', { p_receipt: r.id }); window.print();
     });
     const smsButton = document.getElementById('send-sms'), smsStatus = document.getElementById('sms-status');
     try {
-      const { data: preview, error } = await supabase.rpc('receipt_sms_preview', { p_receipt_id: r.id });
+      const { data: preview, error } = await ParishDB.rpc('receipt_sms_preview', { p_receipt_id: r.id });
       if (error) throw error;
       smsButton.hidden = false;
       if (!preview?.phone) smsStatus.textContent = 'Namba haipo kwenye rejista; utaandika namba ya mpokeaji.';
@@ -75,7 +74,7 @@
         smsButton.disabled = true;
         smsStatus.textContent = 'Inatuma SMS…';
         try {
-          const { data: { session: activeSession } } = await supabase.auth.getSession();
+          const { data: { session: activeSession } } = await ParishDB.auth.getSession();
           const response = await fetch('../api/receipt-sms', {
             method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${activeSession?.access_token || ''}` },
             body: JSON.stringify({ receipt_id: r.id, phone, request_key: crypto.randomUUID() }),

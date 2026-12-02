@@ -1,8 +1,8 @@
 // Minga Parish AI assistant. All parish data is read here with the caller's
-// Supabase JWT so PostgreSQL RLS remains the authority for every row.
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gyntomzlvmwiywtsdoth.supabase.co';
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5bnRvbXpsdm13aXl3dHNkb3RoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxMTAwMDEsImV4cCI6MjEwNzY4NjAwMX0.8FYHk8TCEMVK8rlLYUfc2eupffc46s9eP69zvbUkAwY';
+// Parish session token; PostgreSQL RLS remains the authority for every row.
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
+const { rpcAsUser, userIdFromToken } = require('./internal-api');
+const postgrest = require('./postgrest');
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -20,17 +20,10 @@ function bodyOf(req) {
   });
 }
 async function supa(path, token, method = 'GET', payload, extraHeaders = {}) {
-  const response = await fetch(`${SUPABASE_URL}${path}`, {
-    method,
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...extraHeaders },
-    ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
-    signal: AbortSignal.timeout(10000),
-  });
-  const data = await response.json().catch(() => null);
-  if (!response.ok) throw Object.assign(new Error(data?.message || data?.msg || 'Taarifa hazikupatikana.'), { status: response.status });
-  return data;
+  const userId = await userIdFromToken(token);
+  return (await postgrest.run(method, path, userId, payload, extraHeaders)).data;
 }
-const rpc = (name, token, args = {}) => supa(`/rest/v1/rpc/${name}`, token, 'POST', args);
+const rpc = (name, token, args = {}) => rpcAsUser(token, name, args);
 const num = v => Number(v || 0);
 const cleanName = value => String(value || '').normalize('NFC').replace(/[^\p{L}\p{M}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
 function summarize(rows) {
@@ -161,9 +154,7 @@ module.exports = async (req, res) => {
   if (question.length < 2) return send(res, 400, { error: 'Andika swali lako kwanza.' });
 
   try {
-    const auth = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
-    if (!auth.ok) return send(res, 401, { error: 'Ingia tena ili kutumia msaidizi.' });
-    const user = await auth.json();
+    const user = { id: await userIdFromToken(token) };
     const active = await supa(`/rest/v1/profiles?select=id&id=eq.${encodeURIComponent(user.id)}&status=eq.active&limit=1`, token);
     if (!active.length) return send(res, 403, { error: 'Akaunti hii haijaruhusiwa kutumia mfumo.' });
 

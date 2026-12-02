@@ -1,15 +1,10 @@
 // Minga Parish — bulk SMS through the parish's configured SMS provider.
 const { provider, sendChunk, sendPersonalizedChunk } = require('./_sms-provider');
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gyntomzlvmwiywtsdoth.supabase.co';
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5bnRvbXpsdm13aXl3dHNkb3RoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxMTAwMDEsImV4cCI6MjEwNzY4NjAwMX0.8FYHk8TCEMVK8rlLYUfc2eupffc46s9eP69zvbUkAwY';
+const { rpcAsUser } = require('./internal-api');
 
 async function rpc(token, fn, args) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }, body: JSON.stringify(args),
-  });
-  const body = await res.json().catch(() => null);
-  if (!res.ok) throw Object.assign(new Error((body && (body.message || body.msg)) || `database ${res.status}`), { status: res.status === 401 ? 401 : 400 });
-  return body;
+  try { return await rpcAsUser(token, fn, args); }
+  catch (error) { throw Object.assign(error, { status: error.status === 401 ? 401 : 400 }); }
 }
 
 module.exports = async (req, res) => {

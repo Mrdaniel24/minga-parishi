@@ -7,7 +7,7 @@
   const chatError = error => {
     const message = error?.message || String(error);
     if (/chat_(rooms|messages)/i.test(message) && /(does not exist|schema cache|PGRST205|42P01)/i.test(message)) {
-      return 'Chat bado haijawezeshwa kwenye database. Msimamizi aendeshe database/patches/2026-11-27_parish_chat.sql kwenye Supabase SQL Editor.';
+      return 'Huduma ya chat bado haijawezeshwa kwenye database ya parokia. Msimamizi wa mfumo ahakiki usanidi wa database.';
     }
     return P.friendlyError(error);
   };
@@ -20,10 +20,10 @@
     if (room.scope_type === 'kigango') return `Kigango · ${P.ref.parish.short_name || P.ref.parish.official_name || 'Parokia'}`;
     return roomLabel(room.scope_type);
   };
-  let activeChannel = null;
+  let activePoll = null;
   const removeActiveChannel = () => {
-    if (activeChannel) supabase.removeChannel(activeChannel);
-    activeChannel = null;
+    if (activePoll) clearInterval(activePoll);
+    activePoll = null;
   };
   V.chat = {
     title: 'Chat',
@@ -117,15 +117,15 @@
         setConnection('connecting', 'Inaunganisha…');
         messages.innerHTML = '<div class="chat-state">Inapakia ujumbe…</div>';
         const roomId = room.id;
-        activeChannel = supabase.channel(`parish-chat-${roomId}-${P.uuid()}`)
-          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${roomId}` }, payload => {
-            if (payload.new.room_id === selected?.id) loadMessages().catch(() => {});
-          }).subscribe(status => {
-            if (selected?.id !== roomId) return;
-            if (status === 'SUBSCRIBED') setConnection('online', 'Imeunganishwa');
-            else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setConnection('offline', 'Muunganisho umekatika');
-          });
-        try { await loadMessages(); }
+        try {
+          await loadMessages();
+          if (selected?.id === roomId) {
+            setConnection('online', 'Imeunganishwa');
+            activePoll = setInterval(() => loadMessages().catch(() => {
+              if (selected?.id === roomId) setConnection('offline', 'Muunganisho umekatika');
+            }), 3500);
+          }
+        }
         catch (e) {
           if (selected?.id !== roomId) return;
           messages.innerHTML = `<div class="chat-alert">${P.esc(chatError(e))}</div>`;
@@ -162,7 +162,7 @@
         submit.disabled = true;
         try {
           // Sender identity and audience scope are assigned by the database trigger.
-          const { error } = await supabase.from('chat_messages').insert({ room_id: roomId, body });
+          const { error } = await ParishDB.from('chat_messages').insert({ room_id: roomId, body });
           if (error) throw error;
           if (selected?.id === roomId) { input.value = ''; input.style.height = ''; await loadMessages(); }
         } catch (e) {

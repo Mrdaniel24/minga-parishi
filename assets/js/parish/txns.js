@@ -171,7 +171,7 @@
     if (file.size > MAX_PROOF) throw new Error('Faili ni kubwa mno (mwisho MB 10).');
     const safe = (file.name || 'uthibitisho').replace(/[^\w.\-]+/g, '_').slice(-80);
     const path = `${ids[0]}/${P.uuid()}-${safe}`;
-    const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: mime, upsert: false });
+    const { error } = await ParishDB.storage.from(BUCKET).upload(path, file, { contentType: mime, upsert: false });
     if (error) throw new Error(P.friendlyError(error));
     await P.rpc('add_payment_attachment', { p: { transaction_ids: ids, storage_path: path, file_name: file.name, mime_type: mime, size_bytes: file.size } });
     return true;
@@ -193,7 +193,7 @@
     return true;
   };
   const signed = async path => {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 600);
+    const { data, error } = await ParishDB.storage.from(BUCKET).createSignedUrl(path, 600);
     if (error) throw new Error(P.friendlyError(error));
     return data.signedUrl;
   };

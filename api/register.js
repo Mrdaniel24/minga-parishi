@@ -1,8 +1,7 @@
 // Public self-registration for ordinary parish members. Secrets stay server-side.
 const crypto = require('node:crypto');
 const { provider } = require('./_sms-provider');
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gyntomzlvmwiywtsdoth.supabase.co';
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const { publicRpc } = require('./internal-api');
 const RELATIONSHIPS = new Set(['BABA','MAMA','MTOTO','MJUKUU','BIBI','BABU','KAKA','DADA','MJOMBA','SHANGAZI','MWINGINE']);
 
 const normalizePhone = value => {
@@ -11,15 +10,15 @@ const normalizePhone = value => {
   else if (/^[67]\d{8}$/.test(d)) d = '255' + d;
   return /^\d{10,15}$/.test(d) ? d : null;
 };
-const hash = value => crypto.createHmac('sha256', SERVICE_KEY).update(String(value)).digest('hex');
-const apiHeaders = () => ({ 'Content-Type': 'application/json', apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` });
+const hash = value => {
+  const secret = process.env.WEB_AUTH_SECRET || '';
+  if (!secret) throw new Error('Authentication signing key is not set.');
+  return crypto.createHmac('sha256', secret).update(String(value)).digest('hex');
+};
 const json = (res, status, data) => { res.statusCode = status; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(data)); };
 
 async function serviceRpc(name, args) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, { method: 'POST', headers: apiHeaders(), body: JSON.stringify(args) });
-  const value = await r.json().catch(() => null);
-  if (!r.ok) throw new Error((value && (value.message || value.details || value.hint)) || `database ${r.status}`);
-  return value;
+  return publicRpc(name, args);
 }
 function getBody(req) {
   if (req.body && typeof req.body === 'object') return Promise.resolve(req.body);
@@ -38,9 +37,9 @@ function clientIp(req) {
 
 module.exports = async (req, res) => {
   const prov = provider();
-  if (req.method === 'GET') return json(res, 200, { configured: !!prov && !!SERVICE_KEY, provider: prov && prov.label, sender: prov && prov.sender });
+  if (req.method === 'GET') return json(res, 200, { configured: !!prov && !!process.env.WEB_AUTH_SECRET, provider: prov && prov.label, sender: prov && prov.sender });
   if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
-  if (!SERVICE_KEY) return json(res, 503, { error: 'Usajili haujakamilika kwenye server. Msimamizi aweke SUPABASE_SERVICE_ROLE_KEY kwenye Vercel > Settings > Environment Variables (Production), kisha afanye Redeploy.' });
+  if (!process.env.WEB_AUTH_SECRET) return json(res, 503, { error: 'Usajili haujakamilika kwenye mipangilio ya server.' });
   const body = await getBody(req);
   if (!body || JSON.stringify(body).length > 45000) return json(res, 400, { error: 'Taarifa za usajili hazisomeki.' });
   if (body.consent !== true) return json(res, 400, { error: 'Thibitisha kuwa una ruhusa ya kuingiza taarifa za watu hawa.' });

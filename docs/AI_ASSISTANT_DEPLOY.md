@@ -1,10 +1,10 @@
-# Msaidizi wa AI: mipangilio ya Vercel
+# Msaidizi wa AI: mipangilio ya server
 
 Endpoint ya `/api/ai-assistant` hutumia Cloudflare Workers AI na model `@cf/google/gemma-4-26b-a4b-it`.
 
 ## Vigezo vya Production
 
-Kwenye Vercel → Project `minga-parishi` → Settings → Environment Variables, ongeza kwa mazingira ya **Production**:
+Kwenye mipangilio ya mazingira ya Node.js kwenye server ya parokia, ongeza:
 
 | Jina | Aina | Thamani |
 | --- | --- | --- |
@@ -13,8 +13,8 @@ Kwenye Vercel → Project `minga-parishi` → Settings → Environment Variables
 
 Cloudflare's REST API quickstart currently asks for Account → Workers AI → **Read** and **Edit** permissions. Hifadhi token kwenye Vercel pekee; usiiweke kwenye faili za `assets/` au kwenye chat.
 
-Baada ya kuhifadhi variables, redeploy Production ili Function ipokee mipangilio mipya.
+Baada ya kuhifadhi variables, anzisha upya huduma ya Node.js ili ipokee mipangilio mipya.
 
 ## Data na ruhusa
 
-Function inathibitisha Supabase session na kusoma data kupitia Supabase kwa JWT ya mtumiaji aliyeingia. Haihitaji `SUPABASE_SERVICE_ROLE_KEY`. Ruhusa za RLS zinaendelea kutumika kwa dashboard, miamala, waumini na familia. Function hutuma muhtasari unaohitajika kwa swali kwa Cloudflare Workers AI na hairekodi mazungumzo kwenye database ya parokia.
+API inathibitisha session ya parokia na kusoma taarifa kutoka PostgreSQL ya server kwa ruhusa za mtumiaji aliyeingia. Inatumia web role yenye RLS; password ya database na token ya Cloudflare hubaki upande wa server. Inatuma muhtasari unaohitajika kwa swali kwa Cloudflare Workers AI na haihifadhi mazungumzo kwenye database ya parokia.

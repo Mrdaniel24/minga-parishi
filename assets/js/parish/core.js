@@ -2,7 +2,7 @@
    Minga Parish — shared helpers for the parish
    management screens (parish/index.html).
 
-   Every figure shown comes from Supabase (RLS +
+   Every figure shown comes from the parish PostgreSQL API (RLS +
    the posting/report functions in
    database/migrations). Nothing is calculated
    from hard-coded values here — the browser only
@@ -52,16 +52,16 @@
     if (/contribution_categories_parish_id_code/i.test(m)) return 'Aina ya mchango yenye jina hili ipo tayari.';
     if (/duplicate key value/i.test(m)) return 'Taarifa hii ipo tayari kwenye mfumo.';
     // the page is newer than the database: a patch has not been run yet
-    if (/Could not find the function|Could not find the .* column|schema cache|PGRST202|PGRST204/i.test(m)) return 'Database bado haijasasishwa kwa rekodi za ndoa na sakramenti. Msimamizi aendeshe database/patches/2026-11-30_sacraments_marriage.sql kwenye Supabase → SQL Editor, kisha ujaribu tena.';
+    if (/Could not find the function|Could not find the .* column|schema cache|PGRST202|PGRST204/i.test(m)) return 'Muundo wa database bado haujasasishwa kwa taarifa hii. Msimamizi wa mfumo ahakiki mipangilio ya database ya parokia, kisha ujaribu tena.';
     if (/Failed to fetch|NetworkError/i.test(m)) return 'Hakuna mtandao. Jaribu tena — malipo hayatarudiwa mara mbili.';
     return m.replace(/^.*?ERROR:\s*/, '');
   };
   P.rpc = async (fn, args) => {
-    const { data, error } = await supabase.rpc(fn, args || {});
+    const { data, error } = await ParishDB.rpc(fn, args || {});
     if (error) throw new Error(P.friendlyError(error));
     return data;
   };
-  P.from = table => supabase.from(table);
+  P.from = table => ParishDB.from(table);
   P.q = async promise => {
     const { data, error, count } = await promise;
     if (error) throw new Error(P.friendlyError(error));

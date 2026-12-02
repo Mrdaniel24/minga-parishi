@@ -38,17 +38,17 @@
 
   /* ── sign-in guard: returns the profile, or sends the user to the login page ── */
   PM.guard = async function () {
-    const { data: { session } = {} } = await supabase.auth.getSession();
+    const { data: { session } = {} } = await ParishDB.auth.getSession();
     if (!session) { location.replace(LOGIN); return null; }
     if (session.user?.user_metadata?.must_change_password) { location.replace(new URL('../reset.html?required=1', location.href).href); return null; }
-    const { data: profile, error } = await supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+    const { data: profile, error } = await ParishDB.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
     if (error || !profile) {
-      await supabase.auth.signOut();
+      await ParishDB.auth.signOut();
       location.replace(LOGIN + '?e=profile');
       return null;
     }
     if (profile.status !== 'active') {
-      await supabase.auth.signOut();
+      await ParishDB.auth.signOut();
       location.replace(LOGIN + '?e=inactive');
       return null;
     }
@@ -89,7 +89,7 @@
     kigango_leader: 'Kiongozi wa Kigango', jumuiya_leader: 'Kiongozi wa Jumuiya', data_entry: 'Karani', auditor: 'Mkaguzi', member: 'Muumini' };
 
   PM.logout = async function () {
-    try { await supabase.auth.signOut(); } catch (e) { /* offline: still leave */ }
+    try { await ParishDB.auth.signOut(); } catch (e) { /* offline: still leave */ }
     location.replace(LOGIN);
   };
 
