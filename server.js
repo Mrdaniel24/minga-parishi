@@ -40,6 +40,7 @@ const API_HANDLERS = new Map([
   ['/api/mcp/db', require('./api/mcp-db.bundle.cjs')],
   ['/api/receipt-sms', require('./api/receipt-sms')],
   ['/api/register', require('./api/register')],
+  ['/api/parish-signup', require('./api/parish-signup')],
   ['/api/sms', require('./api/sms')],
 ]);
 const AUTH_HANDLER = require('./api/auth');

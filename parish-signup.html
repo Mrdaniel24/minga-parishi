@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f2f7f4">
+  <title>Sajili parokia | Mfumo wa Parokia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0,1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/parish-signup.css">
+</head>
+<body>
+  <main class="signup-shell">
+    <header class="signup-nav">
+      <a class="signup-brand" href="index.html"><span class="signup-brand__mark">✣</span><span>Mfumo wa <b>Parokia</b></span></a>
+      <a class="signup-login" href="login.html">Tayari nina akaunti <span aria-hidden="true">↗</span></a>
+    </header>
+    <section class="signup-layout" aria-label="Usajili wa parokia">
+      <aside class="signup-aside">
+        <span class="signup-eyebrow"><span class="material-symbols-outlined">church</span> KARIBU KWENYE MFUMO WA PAROKIA</span>
+        <h1>Parokia yako.<br><em>Muundo wake wote.</em></h1>
+        <p>Fungua akaunti ya parokia, weka vigango na jumuiya, kisha anza kusimamia taarifa zako sehemu moja.</p>
+        <div class="signup-aside__flow" aria-label="Muundo wa mfumo">
+          <span>Parokia</span><i></i><span>Vigango</span><i></i><span>Jumuiya</span><i></i><span>Familia</span>
+        </div>
+        <div class="signup-aside__note"><span class="material-symbols-outlined">lock</span><span>Taarifa zako zinafungua nafasi yako binafsi ya kusimamia parokia.</span></div>
+        <div class="signup-orbit signup-orbit--one" aria-hidden="true"></div><div class="signup-orbit signup-orbit--two" aria-hidden="true"></div>
+      </aside>
+
+      <section class="signup-card" id="signup-card" aria-live="polite">
+        <div id="intro" class="intro">
+          <div class="intro-icon"><span class="material-symbols-outlined">account_tree</span></div>
+          <div class="intro-kicker">MAELEKEZO YA USAJILI</div>
+          <h2>Tuanze kwa hatua chache.</h2>
+          <p>Utaweka taarifa za parokia, kuongeza vigango na jumuiya kama unazo tayari, kisha utafungua akaunti yako ya msimamizi.</p>
+          <div class="intro-steps">
+            <div><span>01</span><section><b>Taarifa za parokia</b><small>Jina na eneo la parokia yako.</small></section></div>
+            <div><span>02</span><section><b>Muundo wake</b><small>Vigango na jumuiya. Unaweza kuruka na kuongeza baadaye.</small></section></div>
+            <div><span>03</span><section><b>Akaunti na kifurushi</b><small>Fungua wasifu wako kisha chagua namna ya kuanza.</small></section></div>
+          </div>
+          <div class="intro-actions"><button class="signup-btn signup-btn--primary" id="start">Anza usajili <span>→</span></button><button class="text-btn" id="skip-intro">Ruka maelekezo</button></div>
+        </div>
+
+        <div id="wizard" hidden>
+          <div class="wizard-top">
+            <div><div class="wizard-kicker" id="step-kicker">HATUA 1 KATI YA 6</div><div class="wizard-title" id="step-title">Taarifa za parokia</div></div>
+            <a href="index.html" class="close-wizard" aria-label="Funga usajili">×</a>
+          </div>
+          <div class="progress-track"><i id="progress-bar"></i></div>
+          <div id="step-content" class="step-content"></div>
+          <div id="message" class="signup-message" role="status" hidden></div>
+          <div class="wizard-actions">
+            <button class="signup-btn signup-btn--back" id="back" type="button">← <span>Rudi</span></button>
+            <div class="wizard-actions__right"><button class="text-btn" id="skip-step" type="button" hidden>Ruka hatua hii</button><button class="signup-btn signup-btn--primary" id="next" type="button">Endelea <span>→</span></button></div>
+          </div>
+        </div>
+
+        <div id="success" class="signup-success" hidden>
+          <div class="success-icon"><span class="material-symbols-outlined">task_alt</span></div>
+          <span class="wizard-kicker">UMEJISAJILI</span>
+          <h2>Parokia yako iko tayari.</h2>
+          <p id="success-copy">Akaunti ya msimamizi imefunguliwa. Tunaingia kwenye mfumo sasa.</p>
+          <div class="success-detail" id="success-plan"></div>
+          <a class="signup-btn signup-btn--primary" href="parish/index.html#/dashboard">Ingia kwenye parokia <span>→</span></a>
+        </div>
+      </section>
+    </section>
+    <footer class="signup-footer"><span>© <span id="year"></span> Mfumo wa Parokia</span><span>Usajili salama · Taarifa zako ziko chini ya usimamizi wako</span></footer>
+  </main>
+<script>
+(() => {
+  const intro=document.getElementById('intro'),wizard=document.getElementById('wizard'),success=document.getElementById('success');
+  const content=document.getElementById('step-content'),title=document.getElementById('step-title'),kicker=document.getElementById('step-kicker');
+  const progress=document.getElementById('progress-bar'),message=document.getElementById('message'),next=document.getElementById('next'),back=document.getElementById('back'),skip=document.getElementById('skip-step');
+  document.getElementById('year').textContent=new Date().getFullYear();
+  const state={parish:'',kigangos:[],admin:'',phone:'',password:'',confirm:'',diocese:'',region:'',district:'',parishPhone:'',email:'',postal:'',physical:'',plan:'parish',cycle:'monthly'};
+  const steps=[{title:'Taarifa za parokia',key:'parish'},{title:'Vigango vya parokia',key:'kigangos'},{title:'Jumuiya za vigango',key:'jumuiya'},{title:'Akaunti yako',key:'account'},{title:'Mawasiliano ya parokia',key:'contact'},{title:'Chagua kifurushi',key:'plan'}];
+  let index=0,busy=false,nameTimer=null;
+  const esc=value=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const say=(text,error=true)=>{message.hidden=!text;message.textContent=text;message.classList.toggle('is-error',error);message.classList.toggle('is-ok',!error)};
+  function start(){intro.hidden=true;wizard.hidden=false;index=0;render()}
+  document.getElementById('start').addEventListener('click',start);document.getElementById('skip-intro').addEventListener('click',start);
+  function input(id,label,value,placeholder='',type='text',attrs=''){return `<label class="field" for="${id}"><span>${label}</span><input id="${id}" type="${type}" value="${esc(value)}" placeholder="${placeholder}" ${attrs} autocomplete="off"></label>`}
+  function bind(id,key,transform=x=>x){const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{state[key]=transform(el.value);say('');if(key==='parish')checkName(el.value)})}
+  async function checkName(value){clearTimeout(nameTimer);const slot=document.getElementById('name-state');if(!slot)return;const name=String(value||'').trim();if(name.length<3){slot.textContent='';slot.className='name-state';return}slot.textContent='Tunaangalia…';slot.className='name-state is-loading';nameTimer=setTimeout(async()=>{try{const response=await fetch(`api/parish-signup?name=${encodeURIComponent(name)}`,{cache:'no-store'});const result=await response.json();if(document.getElementById('parish-name')?.value.trim()!==name)return;slot.textContent=result.message||'';slot.className='name-state '+(result.available?'is-ok':'is-bad')}catch{slot.textContent='Imeshindikana kuangalia jina. Jaribu tena.';slot.className='name-state is-bad'}},350)}
+  function unitRows(){if(!state.kigangos.length)state.kigangos.push({name:'',jumuiyas:[]});return state.kigangos.map((unit,i)=>`<article class="unit-row"><div class="unit-row__head"><span class="unit-count">${String(i+1).padStart(2,'0')}</span><label class="field"><span>Jina la kigango</span><input data-unit="${i}" value="${esc(unit.name)}" placeholder="Mfano: Kigango cha Minga"></label><button type="button" class="remove-row" data-remove-unit="${i}" aria-label="Ondoa kigango">×</button></div></article>`).join('')}
+  function jumuiyaRows(){return state.kigangos.map((unit,i)=>`<article class="community-card"><div class="community-card__title"><span class="material-symbols-outlined">location_on</span><b>${esc(unit.name||`Kigango ${i+1}`)}</b></div><p>Weka jumuiya zinazohusika na kigango hiki.</p><div class="community-list">${(unit.jumuiyas||[]).map((name,j)=>`<div class="community-row"><input data-community="${i}" data-community-index="${j}" value="${esc(name)}" placeholder="Jina la jumuiya"><button type="button" data-remove-community="${i}" data-community-index="${j}" aria-label="Ondoa jumuiya">×</button></div>`).join('')}</div><button type="button" class="add-community" data-add-community="${i}">＋ Ongeza jumuiya</button></article>`).join('')}
+  function planCards(){const annual=state.cycle==='yearly';const plans=[{code:'demo',name:'Demo',price:'Bure',period:'kwa kuangalia',detail:'Jifunze muonekano wa mfumo.',features:['Muonekano wa dashibodi','Muundo wa parokia yako','Hakuna usimamizi wa waumini na michango'],cta:'Chagua Demo'}, {code:'parish',name:'Usimamizi wa Parokia',price:annual?'TSh 480,000':'TSh 50,000',period:annual?'kwa mwaka':'kwa mwezi',detail:'Usimamizi wa kazi za parokia kwa siku.',features:['Waumini, familia, vigango na jumuiya','Michango, miamala na risiti','Ripoti na mawasiliano ya parokia'],cta:'Anza siku 14 bila malipo'}, {code:'ai',name:'Usimamizi + AI',price:annual?'TSh 672,000':'TSh 70,000',period:annual?'kwa mwaka':'kwa mwezi',detail:'Usimamizi kamili pamoja na msaidizi wa taarifa.',features:['Kila kitu cha Usimamizi wa Parokia','Uliza maswali kuhusu ripoti na taarifa','Msaada wa haraka wa AI'],cta:'Anza siku 14 bila malipo'}];return plans.map(plan=>`<button type="button" class="plan-card ${state.plan===plan.code?'is-selected':''} ${plan.code==='ai'?'plan-card--featured':''}" data-plan="${plan.code}" aria-pressed="${state.plan===plan.code}">${plan.code==='ai'?'<span class="plan-ribbon">KAMILI ZAIDI</span>':''}<span class="plan-name">${plan.name}</span><span class="plan-price">${plan.price}</span><span class="plan-period">${plan.period}${plan.code!=='demo'?` · ${esc(plan.detail)}`:''}</span><span class="plan-features">${plan.features.map(f=>`<span><i>✓</i>${f}</span>`).join('')}</span><span class="plan-cta">${plan.cta}</span>${plan.code!=='demo'?'<small>Siku 14 za majaribio · malipo hayatahitajika sasa</small>':''}</button>`).join('')}
+  function render(){const step=steps[index];title.textContent=step.title;kicker.textContent=`HATUA ${index+1} KATI YA ${steps.length}`;progress.style.width=`${((index+1)/steps.length)*100}%`;back.disabled=index===0;skip.hidden=!['kigangos','jumuiya'].includes(step.key);next.textContent=step.key==='plan'?'Fungua parokia →':'Endelea →';
+    content.classList.remove('step-enter');void content.offsetWidth;content.classList.add('step-enter');
+    if(step.key==='parish')content.innerHTML=`<div class="step-heading"><span class="material-symbols-outlined">church</span><div><h2>Jina la parokia yako?</h2><p>Tutalitumia kwenye mfumo na kwenye ripoti zako.</p></div></div><div class="field-stack">${input('parish-name','Jina kamili la parokia',state.parish,'Mfano: Parokia ya Mt. Aloyce Gonzaga - Minga','text','maxlength="160" autocomplete="organization"')}<div id="name-state" class="name-state"></div><div class="form-grid">${input('diocese','Jimbo',state.diocese,'Jina la jimbo')}${input('region','Mkoa',state.region,'Mkoa wa parokia')}</div></div><div class="step-hint"><span class="material-symbols-outlined">info</span>Parokia yenye jina hilo ikishasajiliwa, tutakuonyesha kabla hujaendelea.</div>`;
+    if(step.key==='kigangos')content.innerHTML=`<div class="step-heading"><span class="material-symbols-outlined">account_tree</span><div><h2>Weka vigango vyako</h2><p>Unaweza kuviongeza sasa au kuviruka na kuviweka baada ya kuingia.</p></div></div><div class="unit-list">${unitRows()}</div><button type="button" class="add-unit" id="add-unit">＋ Ongeza kigango kingine</button><div class="step-hint"><span class="material-symbols-outlined">lightbulb</span>Jumuiya huongezwa ndani ya kigango husika. Ukiruka hapa, utaruka pia hatua ya jumuiya.</div>`;
+    if(step.key==='jumuiya')content.innerHTML=state.kigangos.filter(x=>x.name.trim()).length?`<div class="step-heading"><span class="material-symbols-outlined">groups</span><div><h2>Gawa jumuiya kwa vigango</h2><p>Jumuiya huwekwa chini ya kigango chake. Unaweza kuongeza nyingine baadaye.</p></div></div><div class="community-groups">${jumuiyaRows()}</div>`:`<div class="empty-structure"><span class="material-symbols-outlined">account_tree</span><h2>Hakuna kigango kilichowekwa bado.</h2><p>Rudi nyuma uongeze kigango kwanza, au ruka hatua hii na kuongeza muundo baadaye.</p></div>`;
+    if(step.key==='account')content.innerHTML=`<div class="step-heading"><span class="material-symbols-outlined">person</span><div><h2>Fungua akaunti yako</h2><p>Utakuwa msimamizi wa parokia uliyoisajili. Tumia simu hii kuingia.</p></div></div><div class="field-stack">${input('admin-name','Jina lako kamili',state.admin,'Mfano: Daniel Mushi','text','maxlength="120" autocomplete="name"')}${input('admin-phone','Namba ya simu',state.phone,'07XXXXXXXX','tel','maxlength="20" autocomplete="tel"')}<div class="form-grid">${input('password','Tengeneza nenosiri',state.password,'Angalau herufi 8','password','autocomplete="new-password"')}${input('confirm-password','Rudia nenosiri',state.confirm,'Rudia nenosiri','password','autocomplete="new-password"')}</div></div><div class="account-note"><span class="avatar-preview" id="avatar-preview">${esc((state.admin||'').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'M')}</span><span><b>Wasifu wa msimamizi</b><small>Jina na namba yako vitaonekana kwenye akaunti. Picha ya wasifu unaweza kuongeza baada ya kuingia.</small></span></div>`;
+    if(step.key==='contact')content.innerHTML=`<div class="step-heading"><span class="material-symbols-outlined">contact_phone</span><div><h2>Taarifa za mawasiliano</h2><p>Taarifa hizi zitasaidia watu kuitambua na kuwasiliana na parokia yako.</p></div></div><div class="field-stack"><div class="form-grid">${input('parish-phone','Simu ya parokia',state.parishPhone||state.phone,'07XXXXXXXX','tel','maxlength="20"')}${input('contact-email','Barua pepe ya parokia',state.email,'Mfano: ofisi@parokia.or.tz','email','maxlength="180"')}</div><div class="form-grid">${input('district','Wilaya',state.district,'Wilaya')}${input('postal-address','S.L.P',state.postal,'Mfano: S.L.P 123')}</div>${input('physical-address','Anwani ya parokia',state.physical,'Mtaa, kata au eneo','text','maxlength="220"')}</div><div class="step-hint"><span class="material-symbols-outlined">lock</span>Taarifa za mawasiliano zinaweza kurekebishwa baadaye kwenye taarifa za parokia.</div>`;
+    if(step.key==='plan')content.innerHTML=`<div class="step-heading"><span class="material-symbols-outlined">workspace_premium</span><div><h2>Chagua namna ya kuanza</h2><p>Vifurushi vya kulipia vina siku 14 za majaribio. Malipo hayahitajiki sasa.</p></div></div><div class="billing-toggle"><span>Mwezi</span><button id="billing-switch" type="button" class="switch ${state.cycle==='yearly'?'is-on':''}" role="switch" aria-checked="${state.cycle==='yearly'}"><i></i></button><span>Mwaka <b>punguzo la 20%</b></span></div><div class="plan-grid">${planCards()}</div>`;
+    bind('parish-name','parish');bind('diocese','diocese');bind('region','region');bind('admin-name','admin',v=>{state.admin=v;const avatar=document.getElementById('avatar-preview');if(avatar)avatar.textContent=v.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'M';return v});bind('admin-phone','phone');bind('password','password');bind('confirm-password','confirm');bind('parish-phone','parishPhone');bind('contact-email','email');bind('district','district');bind('postal-address','postal');bind('physical-address','physical');
+    content.querySelectorAll('[data-unit]').forEach(el=>el.addEventListener('input',()=>{state.kigangos[Number(el.dataset.unit)].name=el.value}));
+    content.querySelectorAll('[data-remove-unit]').forEach(el=>el.addEventListener('click',()=>{state.kigangos.splice(Number(el.dataset.removeUnit),1);render()}));
+    content.querySelectorAll('[data-add-community]').forEach(el=>el.addEventListener('click',()=>{state.kigangos[Number(el.dataset.addCommunity)].jumuiyas.push('');render();const fields=content.querySelectorAll(`[data-community="${el.dataset.addCommunity}"]`);fields[fields.length-1]?.focus()}));
+    content.querySelectorAll('[data-community]').forEach(el=>el.addEventListener('input',()=>{state.kigangos[Number(el.dataset.community)].jumuiyas[Number(el.dataset.communityIndex)]=el.value}));
+    content.querySelectorAll('[data-remove-community]').forEach(el=>el.addEventListener('click',()=>{const i=Number(el.dataset.removeCommunity),j=Number(el.dataset.communityIndex);state.kigangos[i].jumuiyas.splice(j,1);render()}));
+    document.getElementById('add-unit')?.addEventListener('click',()=>{state.kigangos.push({name:'',jumuiyas:[]});render();content.querySelector('[data-unit]:last-of-type')?.focus()});
+    content.querySelectorAll('[data-plan]').forEach(el=>el.addEventListener('click',()=>{state.plan=el.dataset.plan;render()}));
+    document.getElementById('billing-switch')?.addEventListener('click',()=>{state.cycle=state.cycle==='monthly'?'yearly':'monthly';render()});
+    say('');
+  }
+  function validate(){const step=steps[index].key;if(step==='parish'){if(state.parish.trim().length<3)return'Andika jina kamili la parokia.';const status=document.getElementById('name-state');if(status?.classList.contains('is-bad'))return'Jina hili limeshatumika au halijakaguliwa. Chagua jina jingine.';if(status?.classList.contains('is-loading'))return'Tunasubiri ukaguzi wa jina ukamilike.'}if(step==='account'){if(!state.admin.trim())return'Andika jina lako kamili.';if(!/^\+?[0-9 ()-]{9,18}$/.test(state.phone.trim()))return'Andika namba ya simu sahihi.';if(state.password.length<8)return'Nenosiri liwe na angalau herufi 8.';if(state.password!==state.confirm)return'Nenosiri ulizoandika hazifanani.'}if(step==='contact'){if(state.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email))return'Barua pepe si sahihi.';if(state.parishPhone&&!/^\+?[0-9 ()-]{9,18}$/.test(state.parishPhone))return'Namba ya parokia si sahihi.'}return''}
+  async function submit(){busy=true;next.disabled=true;next.textContent='Tunafungua parokia…';say('');try{const response=await fetch('api/parish-signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parish_name:state.parish,diocese:state.diocese,region:state.region,district:state.district,postal_address:state.postal,physical_address:state.physical,parish_phone:state.parishPhone||state.phone,email:state.email,admin_name:state.admin,phone:state.phone,password:state.password,plan:state.plan,billing_cycle:state.cycle,kigangos:state.kigangos.filter(x=>x.name.trim())})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Usajili haujakamilika. Jaribu tena.');if(result.session)localStorage.setItem('parokia.auth.session.v1',JSON.stringify(result.session));wizard.hidden=true;success.hidden=false;document.getElementById('success-plan').textContent=state.plan==='demo'?'Umeanza na Demo ya kuangalia mfumo.':`Umeanza siku 14 za majaribio ya ${state.plan==='ai'?'Usimamizi + AI':'Usimamizi wa Parokia'}.`;document.getElementById('success-copy').textContent='Akaunti yako ya msimamizi imefunguliwa. Unaelekezwa kwenye parokia yako…';setTimeout(()=>location.replace('parish/index.html#/dashboard'),1400)}catch(error){say(error.message||'Usajili haujakamilika. Jaribu tena.');next.disabled=false;next.textContent='Jaribu tena →';busy=false}}
+  next.addEventListener('click',()=>{if(busy)return;if(index===steps.length-1){submit();return}const error=validate();if(error){say(error);return}if(steps[index].key==='kigangos')state.kigangos=state.kigangos.filter(x=>x.name.trim());if(steps[index].key==='jumuiya'&&!state.kigangos.some(x=>x.name.trim())){index=3;render();return}index=Math.min(index+1,steps.length-1);render()});
+  back.addEventListener('click',()=>{if(index>0){index--;render()}});
+  skip.addEventListener('click',()=>{if(steps[index].key==='kigangos'){state.kigangos=[];index=3}else if(steps[index].key==='jumuiya'){state.kigangos.forEach(x=>x.jumuiyas=[]);index=3}render()});
+  render();
+})();
+</script>
+</body>
+</html>

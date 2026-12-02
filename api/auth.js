@@ -193,4 +193,4 @@ module.exports = async (req, res) => {
   }
 };
 
-module.exports._internals = { decode, bearer, publicUser, passwordHash, passwordMatches };
+module.exports._internals = { decode, bearer, publicUser, passwordHash, passwordMatches, createSession };
