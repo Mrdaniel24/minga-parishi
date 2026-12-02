@@ -48,3 +48,57 @@ body:has(#intro:not([hidden])){background:#00392f}
 .intro-bottom{margin-top:54px}
 .signup-shell:has(#intro:not([hidden])) .signup-footer{display:none}
 @media(max-width:760px){.signup-shell:has(#intro:not([hidden])) .signup-nav{height:72px;padding-inline:20px}.signup-layout:has(#intro:not([hidden])) .signup-card{min-height:100svh;background-position:60% center}.intro{min-height:100svh;padding:105px 24px 32px}.intro-bottom{margin-top:44px}}
+
+/* Registration steps follow the same full-screen, one-question-at-a-time flow. */
+body:has(#wizard:not([hidden])){background:#00392f}
+.signup-shell:has(#wizard:not([hidden])){width:100%;max-width:none;min-height:100svh;padding:0}
+.signup-shell:has(#wizard:not([hidden])) .signup-nav{position:absolute;z-index:3;inset:0 0 auto;height:82px;padding-inline:clamp(22px,5vw,76px)}
+.signup-shell:has(#wizard:not([hidden])) .signup-brand,.signup-shell:has(#wizard:not([hidden])) .signup-login{color:#fff}
+.signup-shell:has(#wizard:not([hidden])) .signup-brand__mark{background:#f5c32f;color:#063e33}
+.signup-layout:has(#wizard:not([hidden])){display:flex;width:100%;min-height:100svh;padding:0}
+.signup-layout:has(#wizard:not([hidden])) .signup-aside{display:none}
+.signup-layout:has(#wizard:not([hidden])) .signup-card{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:stretch;width:100%;min-height:100svh;padding:0;border:0;border-radius:0;background:linear-gradient(110deg,rgba(0,52,43,.84),rgba(0,67,52,.69)),url('../images/login-family-wide.png') center/cover;color:#fff;box-shadow:none}
+.signup-layout:has(#wizard:not([hidden])) .signup-card:before,.signup-layout:has(#wizard:not([hidden])) .signup-card:after{content:"";position:absolute;z-index:-1;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}
+.signup-layout:has(#wizard:not([hidden])) .signup-card:before{width:min(68vw,740px);height:min(68vw,740px);right:-22vw;top:-38vw}
+.signup-layout:has(#wizard:not([hidden])) .signup-card:after{width:min(49vw,530px);height:min(49vw,530px);right:-13vw;top:-27vw;border-color:#f4c83d30}
+.signup-layout:has(#intro:not([hidden])) .signup-card{background-image:linear-gradient(110deg,rgba(0,52,43,.82),rgba(0,67,52,.60)),url('../images/login-family-wide.png')}
+#wizard:not([hidden]){display:flex;flex:1;flex-direction:column;min-height:100svh;padding:112px clamp(24px,8vw,120px) 34px}
+.wizard-top{width:min(900px,100%);margin:0 auto;align-items:flex-start}
+.wizard-kicker{color:#f4d56c;font-size:10px;letter-spacing:.18em}
+.wizard-title{display:none}
+.close-wizard{border-color:#ffffff65;color:#fff}
+.progress-track{width:min(900px,100%);margin:15px auto 0;background:#ffffff42}
+.progress-track i{background:#f5c32f}
+.step-content{display:flex;flex:1;flex-direction:column;justify-content:center;width:min(900px,100%);min-height:0;margin:0 auto;padding:24px 0 32px}
+.step-heading{flex-direction:column;align-items:center;gap:0;margin:0 auto 28px;text-align:center}
+.step-heading>.material-symbols-outlined{display:none}
+.intro-icon .material-symbols-outlined{font-size:0}
+.intro-icon .material-symbols-outlined:after{content:"✣";font-family:Inter,system-ui,sans-serif;font-size:30px}
+.step-heading h2{max-width:900px;color:#fff;font-size:clamp(36px,5.2vw,68px);letter-spacing:-.065em;line-height:1.06;text-wrap:balance}
+.step-heading p{max-width:58ch;margin-top:12px;color:#e0eee9;font-size:clamp(14px,1.5vw,18px);line-height:1.65}
+.field-stack{width:min(760px,100%);margin:0 auto;gap:18px}
+.field>span{color:#e5f0eb;font-size:12px}
+.field input,.community-row input{min-height:58px;border-color:#ffffff80;border-radius:14px;background:#ffffff13;color:#fff;font-size:15px;backdrop-filter:blur(8px)}
+.field input:focus,.community-row input:focus{border-color:#f6ca3c;background:#ffffff20;box-shadow:0 0 0 3px #f6ca3c31}
+.field input::placeholder,.community-row input::placeholder{color:#e0ece6b8}
+.name-state{color:#f4d56c}
+.name-state.is-ok{color:#a8f0c9}.name-state.is-bad{color:#ffd0bf}
+.step-hint,.account-note{width:min(760px,100%);margin:18px auto 0;border-color:#ffffff42;border-radius:14px;background:#ffffff10;color:#e4eee9;font-size:12px;backdrop-filter:blur(8px)}
+.step-hint .material-symbols-outlined{display:none}
+.unit-list,.community-groups{width:min(760px,100%);max-height:min(44svh,440px);margin:0 auto;overflow:auto}
+.unit-row,.community-card{border-color:#ffffff48;border-radius:14px;background:#ffffff12;backdrop-filter:blur(8px)}
+.unit-count,.community-card__title{color:#fff}.community-card>p{color:#d9e8e0}
+.remove-row,.community-row button{border-color:#ffffff4f;background:#ffffff17;color:#fff}
+.add-unit,.add-community{border-color:#ffffff69;background:#ffffff12;color:#fff}
+.add-unit:hover,.add-community:hover{border-color:#f5c32f;background:#ffffff20}
+.billing-toggle{color:#e5efe9}.billing-toggle b{color:#ffda59}
+.plan-card{border-color:#ffffff71;background:#ffffffed;backdrop-filter:blur(10px)}
+.plan-card--featured{border-color:#f5c32f}
+.empty-structure h2{color:#fff}.empty-structure p{color:#e0eee9}
+.wizard-actions{width:min(900px,100%);margin:0 auto;padding-top:18px;border-color:#ffffff55}
+.wizard-actions__right{gap:18px}.signup-btn--back,.wizard-actions .text-btn{color:#edf5f1}
+.wizard-actions .signup-btn--primary{min-height:54px;padding-inline:28px;border-radius:15px;background:#f5c32f;color:#063e33;box-shadow:0 10px 28px #001f1940}
+.wizard-actions .signup-btn--primary:hover:not(:disabled){background:#ffcf3e}
+.signup-message{width:min(900px,100%);margin:12px auto 0;background:#ffffffed}
+.signup-shell:has(#wizard:not([hidden])) .signup-footer{display:none}
+@media(max-width:760px){.signup-shell:has(#wizard:not([hidden])) .signup-nav{height:72px;padding-inline:20px}.signup-layout:has(#wizard:not([hidden])) .signup-card{min-height:100svh;background-position:53% center}#wizard:not([hidden]){min-height:100svh;padding:100px 22px 24px}.step-content{padding-block:20px 24px}.step-heading{margin-bottom:22px}.step-heading h2{font-size:clamp(34px,9.5vw,48px)}.step-heading p{font-size:13px}.field-stack{gap:14px}.field>span{font-size:11px}.field input,.community-row input{min-height:52px;font-size:14px}.form-grid{gap:10px}.unit-list,.community-groups{max-height:42svh}.wizard-actions .signup-btn--primary{min-height:50px;padding-inline:21px}}
